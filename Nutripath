@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriPath | مسار التغذية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#123527; --forest-2:#1F5C42; --forest-3:#2D7A57;
+    --sand:#F6F1E4; --sand-2:#EFE7D3; --card:#FFFFFF;
+    --coral:#E2603F; --gold:#C9932F; --blue:#2E6E8E;
+    --ink:#20261F; --ink-soft:#5B6459; --line:#E1D9C4;
+    --shadow: 0 10px 30px -12px rgba(18,53,39,0.25); --radius: 18px;
+  }
+  html[data-theme="dark"]{
+    --sand:#11150F; --sand-2:#1C231A; --card:#1A2018; --ink:#ECE9DD; --ink-soft:#A3AC9B; --line:#2C332A;
+    --shadow: 0 10px 30px -12px rgba(0,0,0,0.55);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Cairo', sans-serif;
+    background: radial-gradient(1200px 600px at 100% -10%, #E7F0E4 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #F1E6CE 0%, transparent 55%), var(--sand);
+    color:var(--ink); min-height:100vh; overflow-x:hidden; transition:background .25s ease, color .25s ease;
+  }
+  html[data-theme="dark"] body{
+    background: radial-gradient(1200px 600px at 100% -10%, rgba(45,90,64,0.28) 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(201,147,47,0.10) 0%, transparent 55%), var(--sand);
+  }
+  #app{min-height:100vh; display:flex; flex-direction:column; position:relative;}
+
+  .topbar{ position:fixed; top:14px; left:14px; z-index:60; display:flex; gap:8px; }
+  .lang-btn{
+    background:var(--forest); color:#fff; border:none; padding:9px 16px; border-radius:999px;
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; cursor:pointer; box-shadow:var(--shadow);
+    letter-spacing:.3px; transition:transform .15s ease, background .2s ease;
+  }
+  .lang-btn:hover{ transform:translateY(-1px); background:var(--forest-2); }
+  .theme-btn{
+    background:var(--card); color:var(--forest); border:1px solid var(--line); width:37px; height:37px;
+    border-radius:50%; cursor:pointer; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center;
+    transition:transform .15s ease;
+  }
+  .theme-btn:hover{ transform:translateY(-1px); }
+  .theme-btn svg{ width:18px; height:18px; }
+  .back-btn{
+    position:fixed; top:14px; z-index:60; background:var(--card); color:var(--forest); border:1px solid var(--line);
+    padding:9px 16px; border-radius:999px; font-family:'Cairo',sans-serif; font-weight:700; font-size:13px;
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  html[dir="rtl"] .back-btn{ right:14px; }
+  html[dir="ltr"] .back-btn{ left:14px; }
+  html[dir="rtl"] .topbar, html[dir="ltr"] .topbar{ left:14px; }
+
+  .wrap{ max-width:640px; margin:0 auto; width:100%; padding:78px 20px 40px; flex:1; }
+
+  .brand{ text-align:center; margin-bottom:26px; }
+  .brand .mark{
+    width:56px; height:56px; margin:0 auto 10px; border-radius:16px;
+    background:linear-gradient(135deg, var(--forest-3), var(--forest));
+    display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow);
+  }
+  .brand .mark svg{ width:28px; height:28px; }
+  .brand h1{ font-size:22px; font-weight:800; color:var(--forest); }
+  .brand p{ font-size:13.5px; color:var(--ink-soft); margin-top:4px; }
+
+  .goal-title{ text-align:center; margin:8px 0 22px; }
+  .goal-title h2{ font-size:19px; font-weight:800; color:var(--ink); }
+  .goal-title span{ font-size:13px; color:var(--ink-soft); }
+
+  .goal-grid{ display:flex; flex-direction:column; gap:14px; }
+  .goal-card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px;
+    display:flex; align-items:center; gap:16px; cursor:pointer; box-shadow:var(--shadow);
+    transition:transform .18s ease, border-color .18s ease; text-align:start;
+  }
+  .goal-card:hover{ transform:translateY(-3px); border-color:var(--forest-3); }
+  .goal-icon{ flex:0 0 auto; width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .goal-card:nth-child(1) .goal-icon{ background:#FCE9DE; color:var(--coral); }
+  .goal-card:nth-child(2) .goal-icon{ background:#E4F1E8; color:var(--forest-2); }
+  .goal-card:nth-child(3) .goal-icon{ background:#F3EAD6; color:var(--gold); }
+  .goal-text h3{ font-size:16px; font-weight:800; margin-bottom:3px; }
+  .goal-text p{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+  .goal-arrow{ margin-inline-start:auto; color:var(--ink-soft); font-size:18px; }
+
+  .form-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); }
+  .section-label{ font-size:13px; font-weight:800; color:var(--forest); margin:18px 0 10px; text-transform:uppercase; letter-spacing:.4px; }
+  .section-label:first-child{ margin-top:0; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; }
+  .field input[type=number], .field input[type=text]{
+    width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
+    font-family:'Cairo',sans-serif; font-size:15px; font-weight:700; color:var(--ink); background:var(--sand); outline:none; transition:border-color .15s;
+  }
+  .field input:focus{ border-color:var(--forest-3); }
+
+  .pill-group{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{
+    padding:9px 15px; border-radius:999px; border:1.5px solid var(--line); background:var(--sand);
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; cursor:pointer; color:var(--ink-soft); transition:all .15s;
+  }
+  .pill.active{ background:var(--forest); border-color:var(--forest); color:#fff; }
+  .pill-desc{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5; }
+
+  .stepper{ display:flex; align-items:center; gap:14px; }
+  .stepper button{ width:38px; height:38px; border-radius:10px; border:1.5px solid var(--line); background:var(--sand); font-size:18px; font-weight:800; cursor:pointer; color:var(--forest); }
+  .stepper .val{ font-size:17px; font-weight:800; min-width:26px; text-align:center; }
+
+  .cond-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .cond-chip{
+    padding:10px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--sand);
+    font-weight:700; font-size:13px; cursor:pointer; color:var(--ink-soft); display:flex; align-items:center; gap:7px;
+  }
+  .cond-chip.active{ border-color:var(--coral); background:#FCECE6; color:var(--coral); }
+  .cond-chip .dot{ width:8px; height:8px; border-radius:50%; background:var(--line); }
+  .cond-chip.active .dot{ background:var(--coral); }
+
+  .notice-banner{
+    background:#F3EAD6; border:1px solid #E5D6AE; color:#6B5327; border-radius:12px; padding:12px 14px;
+    font-size:12px; line-height:1.6; margin:14px 0; display:flex; gap:8px; align-items:flex-start;
+  }
+  html[data-theme="dark"] .notice-banner{ background:#2A2617; color:#E3C879; border-color:#3D3720; }
+
+  .cta{
+    width:100%; margin-top:22px; padding:15px; border:none; border-radius:14px;
+    background:linear-gradient(135deg, var(--forest-2), var(--forest)); color:#fff; font-family:'Cairo',sans-serif;
+    font-weight:800; font-size:15.5px; cursor:pointer; box-shadow:var(--shadow); letter-spacing:.3px;
+  }
+  .cta:disabled{ opacity:.5; cursor:not-allowed; }
+  .cta.secondary{ background:var(--sand-2); color:var(--forest); box-shadow:none; border:1.5px solid var(--line); }
+  .err{ color:var(--coral); font-size:12.5px; font-weight:700; margin-top:10px; }
+
+  .summary-card{
+    background:linear-gradient(135deg, var(--forest), var(--forest-2)); color:#fff; border-radius:var(--radius);
+    padding:24px; box-shadow:var(--shadow); margin-bottom:18px; text-align:center;
+  }
+  .summary-card .kcal{ font-size:40px; font-weight:900; line-height:1; }
+  .summary-card .kcal-label{ font-size:12.5px; opacity:.85; margin-top:6px; font-weight:600; }
+  .summary-sub{ display:flex; justify-content:center; gap:22px; margin-top:16px; }
+  .summary-sub div{ text-align:center; }
+  .summary-sub .n{ font-size:15px; font-weight:800; }
+  .summary-sub .l{ font-size:10.5px; opacity:.8; }
+
+  .macro-row{ display:flex; justify-content:space-between; gap:12px; margin-bottom:20px; }
+  .macro-item{ flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 8px; text-align:center; box-shadow:var(--shadow); }
+  .ring{ width:74px; height:74px; margin:0 auto 8px; position:relative; }
+  .ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring .ring-num{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .ring-num b{ font-size:15px; font-weight:900; line-height:1; }
+  .ring .ring-num span{ font-size:8.5px; color:var(--ink-soft); font-weight:700; }
+  .macro-item .macro-name{ font-size:12.5px; font-weight:800; }
+  .macro-item .macro-pct{ font-size:11px; color:var(--ink-soft); }
+
+  .tips-card{
+    background:#F3EAD6; border-radius:14px; padding:14px 16px; margin-bottom:20px; display:flex; gap:10px;
+    align-items:flex-start; font-size:12.5px; color:#6B5327; line-height:1.6; border:1px solid #E5D6AE;
+  }
+  html[data-theme="dark"] .tips-card{ background:#2A2617; color:#E3C879; border-color:#3D3720; }
+
+  /* dashboard */
+  .dash-card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:18px; box-shadow:var(--shadow);
+  }
+  .dash-title{ font-size:13px; font-weight:800; color:var(--forest); margin-bottom:12px; }
+  .dash-row{ display:flex; gap:14px; align-items:center; }
+  .dash-ring{ flex:0 0 auto; }
+  .dash-stats{ flex:1; display:flex; flex-direction:column; gap:6px; }
+  .dash-stat{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); }
+  .dash-stat b{ color:var(--ink); font-weight:800; }
+  .weight-row{ display:flex; gap:8px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .weight-row input{
+    flex:1; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--sand);
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; color:var(--ink); outline:none;
+  }
+  .weight-row button{
+    background:var(--forest-2); color:#fff; border:none; padding:10px 14px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer;
+  }
+  .weight-trend{ font-size:11.5px; color:var(--ink-soft); margin-top:8px; }
+  .weight-trend b{ color:var(--forest-2); }
+  html[data-theme="dark"] .weight-trend b{ color:var(--gold); }
+
+  .toolbar-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tool-btn{
+    background:var(--card); border:1px solid var(--line); color:var(--forest-2); font-weight:800; font-size:12.5px;
+    padding:9px 14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:var(--shadow);
+  }
+
+  .day-tabs{ display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none; }
+  .day-tabs::-webkit-scrollbar{ display:none; }
+  .day-tab{
+    flex:0 0 auto; padding:10px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card);
+    font-weight:800; font-size:12.5px; cursor:pointer; color:var(--ink-soft); text-align:center; line-height:1.3;
+  }
+  .day-tab .dnum{ display:block; font-size:14px; }
+  .day-tab.active{ background:var(--forest); border-color:var(--forest); color:#fff; }
+  .day-tab.today{ box-shadow:0 0 0 2px var(--gold) inset; }
+  .day-tab .fish-dot{ display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--blue); margin-inline-start:4px; }
+
+  .meal-card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .meal-tag{ flex:0 0 auto; width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800; background:var(--sand-2); color:var(--forest-2); }
+  .meal-body{ flex:1; min-width:0; }
+  .meal-body h4{ font-size:14px; font-weight:800; margin-bottom:2px; }
+  .meal-body .meal-slot{ font-size:10.5px; font-weight:800; color:var(--forest-2); text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; }
+  .meal-macro-line{ font-size:11px; color:var(--ink-soft); margin:2px 0 6px; }
+  .ing-list{ list-style:none; margin:4px 0 2px; padding:0; }
+  .ing-list li{ display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--ink-soft); padding:3px 0; border-bottom:1px dashed var(--line); }
+  .ing-list li:last-child{ border-bottom:none; }
+  .ing-list li b{ color:var(--forest-2); font-weight:800; white-space:nowrap; }
+  html[data-theme="dark"] .ing-list li b{ color:var(--gold); }
+  .meal-badges{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .badge{ font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px; background:var(--sand-2); color:var(--forest-2); }
+  .badge.fish{ background:#E1EEF4; color:var(--blue); }
+  .meal-actions{ display:flex; flex-direction:column; gap:8px; align-items:center; flex:0 0 auto; }
+  .meal-check{
+    width:30px; height:30px; border-radius:9px; border:2px solid var(--line); background:var(--sand-2);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:900; color:transparent; font-size:15px; transition:all .15s ease;
+  }
+  .meal-check.checked{ background:var(--forest-2); border-color:var(--forest-2); color:#fff; }
+  .meal-swap{
+    width:30px; height:30px; border-radius:9px; border:1.5px solid var(--line); background:var(--sand-2);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:var(--forest-2);
+  }
+  .day-check{ display:inline-block; margin-inline-start:4px; font-size:11px; }
+
+  .streak-card{ display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:18px; box-shadow:var(--shadow); }
+  .streak-pet{ font-size:34px; line-height:1; }
+  .streak-info{ flex:1; }
+  .streak-num{ font-size:20px; font-weight:900; color:var(--forest); line-height:1; }
+  html[data-theme="dark"] .streak-num{ color:var(--gold); }
+  .streak-label{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; font-weight:700; }
+  .streak-change{ font-size:11px; font-weight:700; color:var(--forest-2); cursor:pointer; text-decoration:underline; flex:0 0 auto; }
+
+  .pet-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:18px; box-shadow:var(--shadow); text-align:center; }
+  .pet-card-title{ font-size:15px; font-weight:800; margin-bottom:4px; }
+  .pet-card-sub{ font-size:12px; color:var(--ink-soft); margin-bottom:14px; }
+  .pet-options{ display:flex; justify-content:center; gap:14px; }
+  .pet-opt{ display:flex; flex-direction:column; align-items:center; gap:6px; font-size:34px; background:var(--sand-2); border:1.5px solid var(--line); border-radius:14px; padding:14px 22px; cursor:pointer; transition:transform .15s ease, border-color .15s ease; }
+  .pet-opt:hover{ transform:translateY(-2px); border-color:var(--forest-3); }
+  .pet-opt span{ font-size:11.5px; font-weight:700; color:var(--ink-soft); }
+
+  /* generic overlay modal (chat / swap / shopping) */
+  .chat-fab{
+    position:fixed; bottom:22px; z-index:70; width:58px; height:58px; border-radius:50%;
+    background:linear-gradient(135deg, var(--coral), #C94A2C); display:flex; align-items:center; justify-content:center;
+    box-shadow:0 12px 24px -8px rgba(226,96,63,0.55); cursor:pointer; border:none; color:#fff; animation: pulse 2.6s infinite;
+  }
+  html[dir="rtl"] .chat-fab, html[dir="ltr"] .chat-fab{ left:22px; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 12px 24px -8px rgba(226,96,63,.55);} 50%{ box-shadow:0 12px 30px -6px rgba(226,96,63,.8);} }
+  .chat-fab svg{ width:26px; height:26px; }
+
+  .ov-overlay{ position:fixed; inset:0; background:rgba(18,25,20,0.45); z-index:80; display:flex; align-items:flex-end; justify-content:center; backdrop-filter:blur(2px); }
+  .ov-panel{ width:100%; max-width:520px; max-height:82vh; background:var(--sand); border-radius:22px 22px 0 0; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 -10px 40px rgba(0,0,0,.3); }
+  .ov-head{ background:var(--forest); color:#fff; padding:16px 18px; display:flex; align-items:center; gap:10px; }
+  .ov-head .av{ width:36px; height:36px; border-radius:50%; background:var(--forest-3); display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .ov-head h3{ font-size:14.5px; font-weight:800; }
+  .ov-head p{ font-size:11px; opacity:.8; }
+  .ov-close{ margin-inline-start:auto; background:rgba(255,255,255,.15); border:none; color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:16px; flex:0 0 auto; }
+  .ov-body{ flex:1; overflow-y:auto; padding:16px; }
+
+  .chat-body{ flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg{ max-width:80%; padding:11px 14px; border-radius:16px; font-size:13.5px; line-height:1.6; }
+  .msg.bot{ background:var(--card); border:1px solid var(--line); align-self:flex-start; border-start-start-radius:4px; }
+  .msg.user{ background:var(--forest); color:#fff; align-self:flex-end; border-end-end-radius:4px; }
+  .msg.typing{ display:flex; gap:4px; padding:14px; }
+  .msg.typing span{ width:6px; height:6px; border-radius:50%; background:var(--ink-soft); animation:blink 1.2s infinite; }
+  .msg.typing span:nth-child(2){ animation-delay:.2s; }
+  .msg.typing span:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink{ 0%,80%,100%{ opacity:.25;} 40%{ opacity:1;} }
+  .chat-suggest{ display:flex; gap:7px; overflow-x:auto; padding:0 16px 10px; scrollbar-width:none; }
+  .chat-suggest::-webkit-scrollbar{ display:none; }
+  .sugg-chip{ flex:0 0 auto; font-size:11.5px; font-weight:700; background:var(--card); border:1px solid var(--line); color:var(--forest-2); padding:8px 13px; border-radius:999px; cursor:pointer; }
+  .chat-input-row{ display:flex; gap:8px; padding:12px 16px 18px; background:var(--sand); border-top:1px solid var(--line); }
+  .chat-input-row input{ flex:1; padding:12px 15px; border-radius:999px; border:1.5px solid var(--line); font-family:'Cairo',sans-serif; font-size:13.5px; outline:none; background:var(--card); color:var(--ink); }
+  .chat-input-row input:focus{ border-color:var(--forest-3); }
+  .chat-send{ width:42px; height:42px; border-radius:50%; border:none; background:var(--forest); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .chat-send svg{ width:18px; height:18px; }
+  .chat-send:disabled{ opacity:.5; }
+
+  .swap-opt{
+    display:flex; align-items:center; gap:12px; background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin-bottom:10px; cursor:pointer; transition:border-color .15s;
+  }
+  .swap-opt:hover{ border-color:var(--forest-3); }
+  .swap-opt .si{ width:40px; height:40px; border-radius:11px; background:var(--sand-2); display:flex; align-items:center; justify-content:center; font-size:18px; flex:0 0 auto; }
+  .swap-opt .sn{ flex:1; }
+  .swap-opt .sn h5{ font-size:13.5px; font-weight:800; margin-bottom:2px; }
+  .swap-opt .sn span{ font-size:11px; color:var(--ink-soft); }
+
+  .shop-group{ margin-bottom:16px; }
+  .shop-group h5{ font-size:12px; font-weight:800; color:var(--forest); text-transform:uppercase; letter-spacing:.4px; margin-bottom:8px; }
+  .shop-item{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .shop-item b{ color:var(--forest-2); font-weight:800; }
+  html[data-theme="dark"] .shop-item b{ color:var(--gold); }
+
+  @media (max-width:420px){
+    .field-row{ grid-template-columns:1fr 1fr; }
+    .macro-row{ gap:8px; }
+    .ring{ width:64px; height:64px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================================
+   TRANSLATIONS
+   ========================================================================= */
+const T = {
+  ar:{
+    appName:'مسار التغذية', tagline:'خطتك الغذائية الذكية تبدأ من هنا',
+    chooseGoal:'اختار هدفك', chooseGoalSub:'هنبني عليه كل حساباتك',
+    goals:[
+      {key:'bulk', icon:'💪', title:'تضخيم', desc:'زيادة الكتلة العضلية والوزن بشكل صحي'},
+      {key:'cut', icon:'🔥', title:'نقص وزن', desc:'حرق الدهون مع الحفاظ على العضلات'},
+      {key:'maintain', icon:'⚖️', title:'حفاظ على الوزن', desc:'ثبات الوزن الحالي بتغذية متوازنة'}
+    ],
+    basicInfo:'البيانات الأساسية', age:'السن', weight:'الوزن (كجم)', height:'الطول (سم)',
+    gender:'الجنس', male:'ذكر', female:'أنثى',
+    activityLevel:'مستوى النشاط',
+    activities:[
+      {key:'sedentary', title:'قليل الحركة', desc:'شغل مكتبي، مفيش رياضة تقريبًا'},
+      {key:'light', title:'نشاط خفيف', desc:'رياضة خفيفة 1-3 أيام أسبوعيًا'},
+      {key:'moderate', title:'متوسط', desc:'رياضة متوسطة 3-5 أيام أسبوعيًا'},
+      {key:'high', title:'عالي', desc:'رياضة شاقة 6-7 أيام أسبوعيًا'},
+      {key:'athlete', title:'رياضي', desc:'تمرين احترافي مرتين يوميًا أو مجهود بدني كبير'}
+    ],
+    workoutDays:'عدد أيام التمرين أسبوعيًا',
+    dietType:'نوع النظام',
+    diets:[
+      {key:'normal', title:'عادي', desc:'يشمل اللحوم والدواجن والأسماك'},
+      {key:'vegetarian', title:'نباتي (لاكتو-أوفو)', desc:'بدون لحوم أو أسماك، ومسموح بيض ولبن ومنتجاته'},
+      {key:'vegan', title:'نباتي صرف (Vegan)', desc:'بدون أي منتج حيواني خالص، حتى البيض واللبن والعسل'}
+    ],
+    healthCond:'هل عندك أي حاجة من دي؟', condDiabetes:'سكر', condPressure:'ضغط', condOptional:'(اختياري، ممكن تختار أكتر من واحدة)',
+    allergiesTitle:'حساسية أو أطعمة عايز تتجنبها', allergiesSub:'هنشيلها من كل وجباتك خالص',
+    allergyNuts:'مكسرات', allergyDairy:'ألبان', allergyEgg:'بيض', allergyGluten:'جلوتين', allergyFish:'سمك',
+    dislikedLabel:'أكلات مش بتحبها (اختياري)', dislikedPlaceholder:'مثلاً: كبدة، فلفل...',
+    budgetLabel:'الميزانية التقريبية للأكل', budgetLow:'اقتصادية', budgetMed:'متوسطة', budgetHigh:'مرتفعة',
+    fishFreqLabel:'كام مرة تحب تاكل سمك في الأسبوع؟',
+    portionLabel:'حجم الحصة', portionS:'صغيرة', portionM:'متوسطة', portionL:'كبيرة',
+    generate:'احسب وجهزلي النظام', fillAll:'من فضلك املا كل البيانات بشكل صحيح',
+    dailyTarget:'السعرات اليومية المستهدفة', kcalUnit:'سعرة حرارية/يوم',
+    bmr:'الحرق الأساسي', tdee:'إجمالي الحرق',
+    protein:'بروتين', carbs:'كربوهيدرات', fat:'دهون', gUnit:'جم',
+    tipDiabetes:'بنستبعد الوجبات العالية في السكريات السريعة ونفضّل الألياف في كل وجباتك.',
+    tipPressure:'بنستبعد الوجبات العالية في الصوديوم في كل وجباتك.',
+    tipBoth:'بنراعي كل من السكر والضغط في كل وجباتك، مش الغدا بس.',
+    tipNone:'النظام ده متوازن ومناسب لهدفك بدون قيود صحية إضافية.',
+    minorNotice:'لأن السن أقل من ١٨ سنة، السعرات محسوبة على أساس الحفاظ على الوزن (بدون عجز أو فائض حراري) عشان النمو الصحي، بغض النظر عن الهدف المختار. لو حابب تغييرات في الوزن، لازم استشارة طبيب أطفال أو أخصائي تغذية.',
+    weekPlan:'الخطة الغذائية للأسبوع الحالي', weekPlanSub:'٣ وجبات متنوعة كل يوم، مبنية على الأسعرات والماكروز الفعلية بتاعتك',
+    day:'يوم', breakfast:'فطار', lunch:'غدا', dinner:'عشا',
+    fishDay:'يوم السمك',
+    startOver:'ابدأ من جديد',
+    chatTitle:'مساعد التغذية', chatSub:'اسألني عن أي حاجة في نظامك',
+    chatWelcome:'أهلاً بيك! أنا هنا أساعدك في أي سؤال عن نظامك الغذائي، الوجبات، أو السعرات. اسألني براحتك 🌿',
+    chatPlaceholder:'اكتب سؤالك هنا...',
+    chatUnavailable:'الشات مش متاح دلوقتي لأن السيرفر بتاع الذكاء الاصطناعي مش متصل بالتطبيق ده. لو انت المطوّر، شوف ملف SETUP الملحق.',
+    sugg1:'ممكن أبدل وجبة العشا؟', sugg2:'إمتى أفضل وقت آكل بروتين؟', sugg3:'النظام ده يناسب تمرين الصباح؟',
+    choosePetTitle:'اختار رفيقك في الرحلة', choosePetSub:'هيكبر معاك كل ما تكمل يوم بالكامل',
+    dog:'كلب', cat:'قطة', streakSuffix:'يوم متتالي', changePet:'تغيير', dayDone:'اليوم مكتمل',
+    resetStreak:'إعادة الضبط', resetConfirm:'هل تريد تصفير عداد الأيام المتتالية؟',
+    dashboard:'لوحة اليوم', todayProgress:'وجبات اليوم', weekProgress:'أيام مكتملة هذا الأسبوع',
+    weightTitle:'متابعة الوزن (اختياري)', weightPlaceholder:'وزنك النهاردة (كجم)', weightSave:'حفظ',
+    weightTrendUp:'زيادة', weightTrendDown:'نقصان', weightTrendSame:'ثابت', weightSince:'من أول تسجيل',
+    shoppingBtn:'قائمة التسوق', shoppingTitle:'قائمة التسوق الأسبوعية', shoppingSub:'مجموع مكونات كل وجبات الأسبوع',
+    swapBtn:'بدّل الوجبة', swapTitle:'اختار بديل قريب في السعرات', swapNoOptions:'لا يوجد بديل مناسب في هذه الطبقة',
+    approxNote:'الكميات والماكروز تقريبية ومبنية على متوسطات غذائية عامة، مش بديل عن استشارة أخصائي تغذية.',
+    actual:'الفعلي', target:'المستهدف',
+    swapLevelLabel:'المستوى',
+    dashCalConsumed:'السعرات المستهلكة اليوم', dashMacrosToday:'الماكروز المستهلكة اليوم', dashStreakLabel:'الأيام المتتالية'
+  },
+  en:{
+    appName:'NutriPath', tagline:'Your smart nutrition plan starts here',
+    chooseGoal:'Choose your goal', chooseGoalSub:'We\'ll build every calculation around it',
+    goals:[
+      {key:'bulk', icon:'💪', title:'Bulking', desc:'Gain muscle mass and weight healthily'},
+      {key:'cut', icon:'🔥', title:'Weight Loss', desc:'Burn fat while preserving muscle'},
+      {key:'maintain', icon:'⚖️', title:'Maintenance', desc:'Keep your current weight with balanced nutrition'}
+    ],
+    basicInfo:'Basic Information', age:'Age', weight:'Weight (kg)', height:'Height (cm)',
+    gender:'Gender', male:'Male', female:'Female',
+    activityLevel:'Activity Level',
+    activities:[
+      {key:'sedentary', title:'Sedentary', desc:'Desk job, little to no exercise'},
+      {key:'light', title:'Light', desc:'Light exercise 1-3 days/week'},
+      {key:'moderate', title:'Moderate', desc:'Moderate exercise 3-5 days/week'},
+      {key:'high', title:'High', desc:'Hard exercise 6-7 days/week'},
+      {key:'athlete', title:'Athlete', desc:'Professional training or heavy physical work'}
+    ],
+    workoutDays:'Workout days per week',
+    dietType:'Diet Type',
+    diets:[
+      {key:'normal', title:'Regular', desc:'Includes meat, poultry & fish'},
+      {key:'vegetarian', title:'Vegetarian (Lacto-Ovo)', desc:'No meat or fish, eggs & dairy allowed'},
+      {key:'vegan', title:'Vegan', desc:'No animal products at all, not even eggs, dairy or honey'}
+    ],
+    healthCond:'Do you have any of these?', condDiabetes:'Diabetes', condPressure:'Blood Pressure', condOptional:'(optional, pick more than one)',
+    allergiesTitle:'Allergies or foods to avoid', allergiesSub:'We\'ll remove these from all your meals',
+    allergyNuts:'Nuts', allergyDairy:'Dairy', allergyEgg:'Egg', allergyGluten:'Gluten', allergyFish:'Fish',
+    dislikedLabel:'Foods you dislike (optional)', dislikedPlaceholder:'e.g. liver, peppers...',
+    budgetLabel:'Approximate food budget', budgetLow:'Low', budgetMed:'Medium', budgetHigh:'High',
+    fishFreqLabel:'How many times a week do you want fish?',
+    portionLabel:'Portion size', portionS:'Small', portionM:'Medium', portionL:'Large',
+    generate:'Calculate my plan', fillAll:'Please fill in all fields correctly',
+    dailyTarget:'Daily Calorie Target', kcalUnit:'kcal/day',
+    bmr:'BMR', tdee:'TDEE',
+    protein:'Protein', carbs:'Carbs', fat:'Fat', gUnit:'g',
+    tipDiabetes:'We exclude high fast-sugar meals and favor fiber across all your meals.',
+    tipPressure:'We exclude high-sodium meals across all your meals.',
+    tipBoth:'We account for both diabetes and blood pressure across all meals, not just lunch.',
+    tipNone:'This plan is balanced and fits your goal with no extra health restrictions.',
+    minorNotice:'Since the age entered is under 18, calories are calculated for weight maintenance (no deficit or surplus) to support healthy growth, regardless of the goal selected. For any body-composition changes, please consult a pediatrician or registered dietitian.',
+    weekPlan:'This Week\'s Meal Plan', weekPlanSub:'3 varied meals a day, built from your real calorie & macro targets',
+    day:'Day', breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner',
+    fishDay:'Fish day',
+    startOver:'Start over',
+    chatTitle:'Nutrition Assistant', chatSub:'Ask me anything about your plan',
+    chatWelcome:'Hi there! I\'m here to help with any question about your diet plan, meals, or calories. Ask away 🌿',
+    chatPlaceholder:'Type your question...',
+    chatUnavailable:'Chat isn\'t available right now because this app isn\'t connected to an AI backend. If you\'re the developer, see the included SETUP file.',
+    sugg1:'Can I swap dinner?', sugg2:'Best time to eat protein?', sugg3:'Does this suit morning workouts?',
+    choosePetTitle:'Choose your companion', choosePetSub:'It grows every time you finish a full day',
+    dog:'Dog', cat:'Cat', streakSuffix:'day streak', changePet:'Change', dayDone:'Day complete',
+    resetStreak:'Reset', resetConfirm:'Reset your streak counter to zero?',
+    dashboard:'Today\'s Dashboard', todayProgress:'Today\'s meals', weekProgress:'Complete days this week',
+    weightTitle:'Weight tracking (optional)', weightPlaceholder:'Today\'s weight (kg)', weightSave:'Save',
+    weightTrendUp:'up', weightTrendDown:'down', weightTrendSame:'steady', weightSince:'since first log',
+    shoppingBtn:'Shopping list', shoppingTitle:'Weekly Shopping List', shoppingSub:'Combined ingredients for all meals this week',
+    swapBtn:'Swap meal', swapTitle:'Choose a calorie-matched alternative', swapNoOptions:'No suitable alternative available in this tier',
+    approxNote:'Amounts and macros are estimates based on general nutrition averages, not a substitute for advice from a registered dietitian.',
+    actual:'Actual', target:'Target',
+    swapLevelLabel:'Level',
+    dashCalConsumed:'Calories consumed today', dashMacrosToday:'Macros consumed today', dashStreakLabel:'Day streak'
+  }
+};
+
+function t(){ return T[state.lang]; }
+
+/* =========================================================================
+   INGREDIENT DATABASE (macros per 100g)
+   ========================================================================= */
+const ING = {
+  eggs:            {ar:'بيض', en:'Eggs', kcal:155, p:13, c:1.1, f:11, dairy:false, egg:true, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  bread_wheat:      {ar:'توست بني', en:'Whole wheat toast', kcal:250, p:9, c:41, f:4, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  baladi_bread:     {ar:'خبز بلدي', en:'Baladi bread', kcal:275, p:9, c:50, f:2, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  wheat_bread:      {ar:'خبز أسمر', en:'Wheat bread', kcal:250, p:9, c:41, f:4, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  avocado:          {ar:'أفوكادو', en:'Avocado', kcal:160, p:2, c:9, f:15, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  oats:             {ar:'شوفان', en:'Oats', kcal:389, p:17, c:66, f:7, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  milk:             {ar:'لبن', en:'Milk', kcal:61, p:3.2, c:4.8, f:3.3, dairy:true, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  plant_milk:       {ar:'لبن نباتي', en:'Plant milk', kcal:40, p:1, c:5, f:1.6, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  banana:           {ar:'موز', en:'Banana', kcal:89, p:1.1, c:23, f:0.3, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  nuts_mixed:       {ar:'مكسرات', en:'Mixed nuts', kcal:600, p:20, c:20, f:52, dairy:false, egg:false, gluten:false, fish:false, nuts:true, vegan:true, veg:true},
+  yogurt:           {ar:'زبادي', en:'Yogurt', kcal:73, p:10, c:3.9, f:2, dairy:true, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  yogurt_plant:     {ar:'زبادي نباتي', en:'Plant-based yogurt', kcal:55, p:3, c:6, f:2, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  honey:            {ar:'عسل', en:'Honey', kcal:304, p:0.3, c:82, f:0, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  fruits_mixed:     {ar:'فواكه مشكلة', en:'Mixed fruits', kcal:60, p:0.8, c:15, f:0.3, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  veggies_mixed:    {ar:'خضار مشكلة', en:'Mixed veggies', kcal:30, p:2, c:6, f:0.3, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  cottage_cheese:   {ar:'جبنة قريش', en:'Cottage cheese', kcal:98, p:11, c:3.4, f:4.3, dairy:true, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  fava_beans:       {ar:'فول', en:'Fava beans', kcal:110, p:7.6, c:19, f:0.6, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  olive_oil:        {ar:'زيت زيتون', en:'Olive oil', kcal:884, p:0, c:0, f:100, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  protein_powder:   {ar:'بروتين باودر', en:'Protein powder', kcal:380, p:80, c:8, f:4, dairy:true, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  protein_powder_v: {ar:'بروتين نباتي', en:'Plant protein powder', kcal:370, p:75, c:12, f:5, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  strawberries:     {ar:'فراولة', en:'Strawberries', kcal:32, p:0.7, c:7.7, f:0.3, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  chicken_breast:   {ar:'صدر دجاج', en:'Chicken breast', kcal:165, p:31, c:0, f:3.6, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:false},
+  brown_rice:       {ar:'أرز بني', en:'Brown rice', kcal:123, p:2.6, c:26, f:1, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  rice_white:       {ar:'أرز أبيض', en:'White rice', kcal:130, p:2.4, c:28, f:0.3, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  salmon:           {ar:'سمك سلمون', en:'Salmon', kcal:208, p:20, c:0, f:13, dairy:false, egg:false, gluten:false, fish:true, nuts:false, vegan:false, veg:false},
+  tuna:             {ar:'تونة', en:'Tuna', kcal:116, p:26, c:0, f:1, dairy:false, egg:false, gluten:false, fish:true, nuts:false, vegan:false, veg:false},
+  potato:           {ar:'بطاطا', en:'Potato', kcal:93, p:2, c:21, f:0.1, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  ground_beef:      {ar:'لحم بقري مفروم', en:'Ground beef', kcal:217, p:26, c:0, f:12, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:false},
+  quinoa:           {ar:'كينوا', en:'Quinoa', kcal:120, p:4.4, c:21, f:1.9, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  turkey_breast:    {ar:'صدر ديك رومي', en:'Turkey breast', kcal:135, p:30, c:0, f:1, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:false},
+  pasta_wheat:      {ar:'مكرونة أسمر', en:'Whole wheat pasta', kcal:124, p:5, c:25, f:1.1, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  curry_sauce:      {ar:'صلصة كاري', en:'Curry sauce', kcal:120, p:2, c:8, f:9, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  liver:            {ar:'كبدة', en:'Liver', kcal:175, p:27, c:3.9, f:4.9, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:false},
+  tortilla_wheat:   {ar:'تورتيلا', en:'Tortilla', kcal:310, p:8, c:50, f:8, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  lentil_soup:      {ar:'شوربة عدس', en:'Lentil soup', kcal:60, p:4, c:10, f:0.5, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  veg_soup:         {ar:'شوربة خضار', en:'Vegetable soup', kcal:35, p:1.5, c:6, f:0.5, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  granola:          {ar:'جرانولا', en:'Granola', kcal:471, p:10, c:64, f:20, dairy:false, egg:false, gluten:true, fish:false, nuts:true, vegan:true, veg:true},
+  cheese:           {ar:'جبنة', en:'Cheese', kcal:350, p:23, c:2, f:28, dairy:true, egg:false, gluten:false, fish:false, nuts:false, vegan:false, veg:true},
+  tahini:           {ar:'طحينة', en:'Tahini', kcal:595, p:17, c:21, f:54, dairy:false, egg:false, gluten:false, fish:false, nuts:true, vegan:true, veg:true},
+  spinach:          {ar:'سبانخ', en:'Spinach', kcal:23, p:2.9, c:3.6, f:0.4, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  chickpeas:        {ar:'حمص', en:'Chickpeas', kcal:164, p:8.9, c:27, f:2.6, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  white_beans:      {ar:'فاصوليا بيضاء', en:'White beans', kcal:127, p:8.7, c:23, f:0.5, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true},
+  lentil_patty:     {ar:'قرص فطر وعدس', en:'Mushroom-lentil patty', kcal:150, p:10, c:18, f:4, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  burger_bun:       {ar:'خبز برجر', en:'Burger bun', kcal:265, p:9, c:49, f:4, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  couscous:         {ar:'كسكسي', en:'Couscous', kcal:112, p:3.8, c:23, f:0.2, dairy:false, egg:false, gluten:true, fish:false, nuts:false, vegan:true, veg:true},
+  tofu:             {ar:'توفو', en:'Tofu', kcal:76, p:8, c:1.9, f:4.8, dairy:false, egg:false, gluten:false, fish:false, nuts:false, vegan:true, veg:true}
+};
+
+/* =========================================================================
+   MEAL DATABASE (flat list, tags derived automatically from ingredients)
+   role: protein | carb | fat | veg | other  (used for macro-based scaling)
+   ========================================================================= */
+const MEALS = [
+  // ---- BREAKFAST ----
+  {id:'b1', slot:'breakfast', pantryTier:2, ar:'بيض مسلوق مع توست بني وأفوكادو', en:'Boiled eggs, whole wheat toast & avocado', icon:'🍳', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'eggs',g:120,role:'protein'},{id:'bread_wheat',g:60,role:'carb'},{id:'avocado',g:50,role:'fat'}]},
+  {id:'b2', slot:'breakfast', pantryTier:1, ar:'شوفان باللبن مع موز ومكسرات', en:'Oatmeal with milk, banana & nuts', icon:'🥣', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'oats',g:60,role:'carb'},{id:'milk',g:200,role:'other'},{id:'banana',g:100,role:'veg'},{id:'nuts_mixed',g:15,role:'fat'}]},
+  {id:'b3', slot:'breakfast', pantryTier:1, ar:'زبادي يوناني بالعسل والفواكه', en:'Greek yogurt with honey & fruits', icon:'🍯', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'yogurt',g:200,role:'protein'},{id:'honey',g:15,role:'other'},{id:'fruits_mixed',g:100,role:'veg'}]},
+  {id:'b4', slot:'breakfast', pantryTier:1, ar:'عجة بالخضار مع جبنة قريش', en:'Vegetable omelet with cottage cheese', icon:'🥚', diabetic:true, lowSodium:false, budget:'low',
+    ing:[{id:'eggs',g:150,role:'protein'},{id:'veggies_mixed',g:80,role:'veg'},{id:'cottage_cheese',g:50,role:'protein'}]},
+  {id:'b5', slot:'breakfast', pantryTier:1, ar:'فول بزيت الزيتون وخبز بلدي', en:'Fava beans with olive oil & baladi bread', icon:'🫘', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'fava_beans',g:200,role:'protein'},{id:'olive_oil',g:10,role:'fat'},{id:'baladi_bread',g:60,role:'carb'}]},
+  {id:'b6', slot:'breakfast', pantryTier:2, ar:'بان كيك شوفان بالبروتين', en:'Protein oat pancakes', icon:'🥞', diabetic:false, lowSodium:true, budget:'med',
+    ing:[{id:'oats',g:50,role:'carb'},{id:'protein_powder',g:30,role:'protein'},{id:'eggs',g:50,role:'protein'},{id:'milk',g:100,role:'other'}]},
+  {id:'b7', slot:'breakfast', pantryTier:3, ar:'سموذي بروتين بالفراولة والحليب', en:'Strawberry protein smoothie', icon:'🥤', diabetic:false, lowSodium:true, budget:'med',
+    ing:[{id:'protein_powder',g:30,role:'protein'},{id:'strawberries',g:100,role:'veg'},{id:'milk',g:200,role:'other'}]},
+  {id:'b8', slot:'breakfast', pantryTier:2, ar:'توست أفوكادو بالبيض', en:'Avocado toast with egg', icon:'🥑', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'bread_wheat',g:60,role:'carb'},{id:'avocado',g:60,role:'fat'},{id:'eggs',g:50,role:'protein'}]},
+  {id:'b9', slot:'breakfast', pantryTier:3, ar:'زبادي بالعسل والجرانولا', en:'Yogurt with honey & granola', icon:'🥣', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'yogurt',g:200,role:'protein'},{id:'honey',g:15,role:'other'},{id:'granola',g:40,role:'carb'}]},
+  {id:'b10', slot:'breakfast', pantryTier:3, ar:'سموذي أخضر بالسبانخ والموز', en:'Green smoothie with spinach & banana', icon:'🥤', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'spinach',g:50,role:'veg'},{id:'banana',g:100,role:'veg'},{id:'plant_milk',g:200,role:'other'},{id:'protein_powder_v',g:20,role:'protein'}]},
+  {id:'b11', slot:'breakfast', pantryTier:2, ar:'بان كيك الموز بالشوفان', en:'Banana oat pancakes', icon:'🥞', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'oats',g:60,role:'carb'},{id:'banana',g:100,role:'veg'},{id:'plant_milk',g:100,role:'other'}]},
+  {id:'b12', slot:'breakfast', pantryTier:1, ar:'شوفان بالفواكه والمكسرات (نباتي صرف)', en:'Vegan oatmeal with fruits & nuts', icon:'🥣', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'oats',g:60,role:'carb'},{id:'fruits_mixed',g:100,role:'veg'},{id:'nuts_mixed',g:15,role:'fat'}]},
+  {id:'b13', slot:'breakfast', pantryTier:2, ar:'زبادي نباتي بالفواكه والمكسرات', en:'Vegan yogurt with fruits & nuts', icon:'🥥', diabetic:false, lowSodium:true, budget:'med',
+    ing:[{id:'yogurt_plant',g:200,role:'protein'},{id:'fruits_mixed',g:80,role:'veg'},{id:'nuts_mixed',g:15,role:'fat'}]},
+
+  // ---- LUNCH ----
+  {id:'l1', slot:'lunch', pantryTier:1, ar:'صدر دجاج مشوي مع أرز بني وخضار', en:'Grilled chicken breast, brown rice & veggies', icon:'🍗', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'chicken_breast',g:150,role:'protein'},{id:'brown_rice',g:150,role:'carb'},{id:'veggies_mixed',g:100,role:'veg'}]},
+  {id:'l2', slot:'lunch', pantryTier:2, ar:'سمك سلمون بالفرن مع بطاطا وسلطة', en:'Baked salmon, roasted potato & salad', icon:'🐟', diabetic:true, lowSodium:true, budget:'high',
+    ing:[{id:'salmon',g:150,role:'protein'},{id:'potato',g:150,role:'carb'},{id:'veggies_mixed',g:100,role:'veg'}]},
+  {id:'l3', slot:'lunch', pantryTier:2, ar:'تونة مشوية مع أرز وسلطة', en:'Grilled tuna with rice & salad', icon:'🐟', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'tuna',g:150,role:'protein'},{id:'rice_white',g:150,role:'carb'},{id:'veggies_mixed',g:100,role:'veg'}]},
+  {id:'l4', slot:'lunch', pantryTier:3, ar:'لحم بقري مفروم مع كينوا وخضار', en:'Ground beef with quinoa & veggies', icon:'🥩', diabetic:true, lowSodium:true, budget:'high',
+    ing:[{id:'ground_beef',g:150,role:'protein'},{id:'quinoa',g:120,role:'carb'},{id:'veggies_mixed',g:100,role:'veg'}]},
+  {id:'l5', slot:'lunch', pantryTier:3, ar:'صدر ديك رومي مع مكرونة أسمر', en:'Turkey breast with whole wheat pasta', icon:'🍝', diabetic:false, lowSodium:true, budget:'med',
+    ing:[{id:'turkey_breast',g:150,role:'protein'},{id:'pasta_wheat',g:180,role:'carb'},{id:'veggies_mixed',g:80,role:'veg'}]},
+  {id:'l6', slot:'lunch', pantryTier:2, ar:'دجاج بالكاري مع الأرز', en:'Chicken curry with rice', icon:'🍛', diabetic:false, lowSodium:false, budget:'med',
+    ing:[{id:'chicken_breast',g:150,role:'protein'},{id:'rice_white',g:150,role:'carb'},{id:'curry_sauce',g:80,role:'other'}]},
+  {id:'l7', slot:'lunch', pantryTier:1, ar:'كبدة مشوية مع خضار سوتيه', en:'Grilled liver with sautéed veggies', icon:'🍽️', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'liver',g:150,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'}]},
+  {id:'l8', slot:'lunch', pantryTier:2, ar:'شرائح دجاج فاهيتا مع تورتيلا', en:'Chicken fajita strips with tortilla', icon:'🌯', diabetic:false, lowSodium:false, budget:'med',
+    ing:[{id:'chicken_breast',g:150,role:'protein'},{id:'tortilla_wheat',g:60,role:'carb'},{id:'veggies_mixed',g:80,role:'veg'}]},
+  {id:'l9', slot:'lunch', pantryTier:1, ar:'دجاج مشوي بالليمون والأعشاب (صوديوم منخفض)', en:'Herb & lemon grilled chicken (low sodium)', icon:'🍋', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'chicken_breast',g:150,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'}]},
+  {id:'l10', slot:'lunch', pantryTier:1, ar:'عدس بالأرز البني والسلطة', en:'Lentils with brown rice & salad', icon:'🍛', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'lentil_soup',g:0,role:'other'},{id:'chickpeas',g:180,role:'protein'},{id:'brown_rice',g:150,role:'carb'},{id:'veggies_mixed',g:100,role:'veg'}]},
+  {id:'l11', slot:'lunch', pantryTier:1, ar:'طاجن خضار بالحمص', en:'Vegetable & chickpea tagine', icon:'🍲', diabetic:true, lowSodium:false, budget:'low',
+    ing:[{id:'chickpeas',g:180,role:'protein'},{id:'veggies_mixed',g:200,role:'veg'},{id:'olive_oil',g:8,role:'fat'}]},
+  {id:'l12', slot:'lunch', pantryTier:3, ar:'كينوا بالخضار المشوية والجبنة', en:'Quinoa with roasted veggies & cheese', icon:'🥗', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'quinoa',g:150,role:'carb'},{id:'veggies_mixed',g:150,role:'veg'},{id:'cheese',g:40,role:'protein'}]},
+  {id:'l13', slot:'lunch', pantryTier:1, ar:'فاصوليا بيضاء بصلصة الطماطم مع الأرز', en:'White beans in tomato sauce with rice', icon:'🍚', diabetic:false, lowSodium:false, budget:'low',
+    ing:[{id:'white_beans',g:220,role:'protein'},{id:'rice_white',g:150,role:'carb'}]},
+  {id:'l14', slot:'lunch', pantryTier:2, ar:'برجر الفطر والعدس', en:'Mushroom & lentil burger', icon:'🍔', diabetic:true, lowSodium:false, budget:'low',
+    ing:[{id:'lentil_patty',g:150,role:'protein'},{id:'burger_bun',g:60,role:'carb'},{id:'veggies_mixed',g:60,role:'veg'}]},
+  {id:'l15', slot:'lunch', pantryTier:2, ar:'كسكسي بالخضار', en:'Vegetable couscous', icon:'🍽️', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'couscous',g:180,role:'carb'},{id:'veggies_mixed',g:150,role:'veg'},{id:'olive_oil',g:8,role:'fat'}]},
+  {id:'l16', slot:'lunch', pantryTier:3, ar:'توفو سوتيه بالخضار والأرز', en:'Sautéed tofu with veggies & rice', icon:'🥘', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'tofu',g:180,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'},{id:'rice_white',g:150,role:'carb'}]},
+  {id:'l17', slot:'lunch', pantryTier:3, ar:'كينوا بالخضار والليمون قليلة الملح', en:'Low-sodium lemon quinoa with veggies', icon:'🍋', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'quinoa',g:150,role:'carb'},{id:'veggies_mixed',g:150,role:'veg'},{id:'olive_oil',g:6,role:'fat'}]},
+  {id:'l18', slot:'lunch', pantryTier:3, ar:'سلمون مشوي مع كينوا وسلطة', en:'Grilled salmon with quinoa & salad', icon:'🐟', diabetic:true, lowSodium:true, budget:'high',
+    ing:[{id:'salmon',g:150,role:'protein'},{id:'quinoa',g:130,role:'carb'},{id:'veggies_mixed',g:100,role:'veg'}]},
+  {id:'l19', slot:'lunch', pantryTier:2, ar:'تونة بالخضار المشوية وزيت زيتون', en:'Tuna with roasted veggies & olive oil', icon:'🐟', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'tuna',g:150,role:'protein'},{id:'veggies_mixed',g:180,role:'veg'},{id:'olive_oil',g:8,role:'fat'},{id:'potato',g:120,role:'carb'}]},
+
+  // ---- DINNER ----
+  {id:'d1', slot:'dinner', pantryTier:2, ar:'سلطة تونة بالخضار الطازة', en:'Tuna salad with fresh veggies', icon:'🥗', diabetic:true, lowSodium:false, budget:'med',
+    ing:[{id:'tuna',g:120,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'},{id:'olive_oil',g:5,role:'fat'}]},
+  {id:'d2', slot:'dinner', pantryTier:1, ar:'شوربة عدس مع صدر دجاج مشوي', en:'Lentil soup with grilled chicken breast', icon:'🍲', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'lentil_soup',g:250,role:'carb'},{id:'chicken_breast',g:100,role:'protein'}]},
+  {id:'d3', slot:'dinner', pantryTier:1, ar:'زبادي يوناني مع مكسرات وخضار', en:'Greek yogurt with nuts & veggies', icon:'🥒', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'yogurt',g:150,role:'protein'},{id:'nuts_mixed',g:15,role:'fat'},{id:'veggies_mixed',g:80,role:'veg'}]},
+  {id:'d4', slot:'dinner', pantryTier:1, ar:'بيض مسلوق مع سلطة خضراء', en:'Boiled eggs with green salad', icon:'🥬', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'eggs',g:120,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'}]},
+  {id:'d5', slot:'dinner', pantryTier:1, ar:'جبنة قريش مع خضار وخبز أسمر', en:'Cottage cheese with veggies & wheat bread', icon:'🧀', diabetic:true, lowSodium:false, budget:'low',
+    ing:[{id:'cottage_cheese',g:120,role:'protein'},{id:'veggies_mixed',g:100,role:'veg'},{id:'wheat_bread',g:40,role:'carb'}]},
+  {id:'d6', slot:'dinner', pantryTier:1, ar:'صدر دجاج مشوي خفيف مع خضار', en:'Light grilled chicken with veggies', icon:'🍗', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'chicken_breast',g:100,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'}]},
+  {id:'d7', slot:'dinner', pantryTier:1, ar:'شوربة خضار مع قطع دجاج', en:'Vegetable soup with chicken pieces', icon:'🥕', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'veg_soup',g:250,role:'carb'},{id:'chicken_breast',g:80,role:'protein'}]},
+  {id:'d8', slot:'dinner', pantryTier:1, ar:'شوربة عدس دافية', en:'Warm lentil soup', icon:'🍲', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'lentil_soup',g:320,role:'carb'}]},
+  {id:'d9', slot:'dinner', pantryTier:1, ar:'سلطة الحمص بالخضار', en:'Chickpea salad with veggies', icon:'🥗', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'chickpeas',g:170,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'},{id:'olive_oil',g:6,role:'fat'}]},
+  {id:'d10', slot:'dinner', pantryTier:1, ar:'زبادي بالمكسرات', en:'Yogurt with nuts', icon:'🥜', diabetic:false, lowSodium:true, budget:'low',
+    ing:[{id:'yogurt',g:180,role:'protein'},{id:'nuts_mixed',g:20,role:'fat'}]},
+  {id:'d11', slot:'dinner', pantryTier:3, ar:'سلطة كينوا منعشة', en:'Refreshing quinoa salad', icon:'🥙', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'quinoa',g:150,role:'carb'},{id:'veggies_mixed',g:120,role:'veg'},{id:'olive_oil',g:6,role:'fat'}]},
+  {id:'d12', slot:'dinner', pantryTier:1, ar:'شوربة خضار بالحمص', en:'Vegetable & chickpea soup', icon:'🥕', diabetic:true, lowSodium:true, budget:'low',
+    ing:[{id:'veg_soup',g:250,role:'carb'},{id:'chickpeas',g:100,role:'protein'}]},
+  {id:'d13', slot:'dinner', pantryTier:3, ar:'توفو مشوي مع سلطة خضار', en:'Grilled tofu with veggie salad', icon:'🥘', diabetic:true, lowSodium:true, budget:'med',
+    ing:[{id:'tofu',g:180,role:'protein'},{id:'veggies_mixed',g:150,role:'veg'},{id:'olive_oil',g:6,role:'fat'}]},
+  {id:'d14', slot:'dinner', pantryTier:2, ar:'زبادي نباتي بالفواكه', en:'Vegan yogurt with fruits', icon:'🥥', diabetic:false, lowSodium:true, budget:'med',
+    ing:[{id:'yogurt_plant',g:180,role:'protein'},{id:'fruits_mixed',g:100,role:'veg'}]}
+];
+const MEALS_BY_ID = {};
+MEALS.forEach(m=>{ MEALS_BY_ID[m.id]=m; });
+
+const MEAL_SPLIT = { breakfast:0.28, lunch:0.40, dinner:0.32 };
+const PORTION_MULT = { S:0.85, M:1, L:1.2 };
+
+/* =========================================================================
+   SEEDED RANDOM — deterministic per-week generation.
+   Same profile + same real calendar week => same plan every time,
+   instead of Math.random() reshuffling the week on every re-render/reload.
+   ========================================================================= */
+function hashStringToSeed(str){
+  let h = 1779033703 ^ str.length;
+  for(let i=0;i<str.length;i++){
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function(){
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  };
+}
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// creates a stable rng() function (returns 0..1) for a given seed string
+function createSeededRng(seedStr){
+  const seedGen = hashStringToSeed(String(seedStr));
+  return mulberry32(seedGen());
+}
+
+/* =========================================================================
+   NUTRITION ENGINE
+   ========================================================================= */
+function ingMacros(ingId, grams){
+  const base = ING[ingId];
+  if(!base) return {kcal:0,p:0,c:0,f:0};
+  const r = grams/100;
+  return { kcal: base.kcal*r, p: base.p*r, c: base.c*r, f: base.f*r };
+}
+
+function mealTags(meal){
+  let hasNuts=false, hasDairy=false, hasEgg=false, hasGluten=false, hasFish=false, isVegan=true, isVeg=true;
+  meal.ing.forEach(i=>{
+    const base = ING[i.id]; if(!base || i.g<=0) return;
+    if(base.nuts) hasNuts=true;
+    if(base.dairy) hasDairy=true;
+    if(base.egg) hasEgg=true;
+    if(base.gluten) hasGluten=true;
+    if(base.fish) hasFish=true;
+    if(!base.vegan) isVegan=false;
+    if(!base.veg) isVeg=false;
+  });
+  return { hasNuts, hasDairy, hasEgg, hasGluten, hasFish, isVegan, isVeg };
+}
+
+// role-based proportional scaling to real per-meal macro targets
+function scaleMeal(meal, mealTargets, portionMult){
+  const groups = { protein:[], carb:[], fat:[], veg:[], other:[] };
+  meal.ing.forEach(i=> groups[i.role||'other'].push(i));
+
+  const finalGrams = {};
+  ['protein','carb','fat'].forEach(role=>{
+    const items = groups[role];
+    if(!items.length) return;
+    const macroKey = role==='protein' ? 'p' : role==='carb' ? 'c' : 'f';
+    let baseSum = 0;
+    items.forEach(i=>{ baseSum += ingMacros(i.id, i.g)[macroKey]; });
+    let scale = 1;
+    if(baseSum > 0.5){
+      scale = mealTargets[macroKey] / baseSum;
+      scale = Math.max(0.5, Math.min(2.2, scale));
+    }
+    items.forEach(i=>{ finalGrams[i.id+'_'+items.indexOf(i)] = Math.max(10, Math.round((i.g*scale*portionMult)/5)*5); });
+  });
+  groups.veg.forEach((i,idx)=>{ finalGrams[i.id+'_v'+idx] = Math.max(10, Math.round((i.g*portionMult)/5)*5); });
+  groups.other.forEach((i,idx)=>{ finalGrams[i.id+'_o'+idx] = i.g>0 ? Math.max(0, Math.round((i.g*portionMult)/5)*5) : 0; });
+
+  // rebuild ordered list matching original ingredient order
+  const items = [];
+  let pc=0, cc=0, fc=0, vc=0, oc=0;
+  meal.ing.forEach(i=>{
+    let g;
+    if(i.role==='protein'){ g = finalGrams[i.id+'_'+pc]; pc++; }
+    else if(i.role==='carb'){ g = finalGrams[i.id+'_'+cc]; cc++; }
+    else if(i.role==='fat'){ g = finalGrams[i.id+'_'+fc]; fc++; }
+    else if(i.role==='veg'){ g = finalGrams[i.id+'_v'+vc]; vc++; }
+    else { g = finalGrams[i.id+'_o'+oc]; oc++; }
+    items.push({ id:i.id, g: g==null ? i.g : g });
+  });
+
+  let kcal=0,p=0,c=0,f=0;
+  items.forEach(i=>{ const m = ingMacros(i.id, i.g); kcal+=m.kcal; p+=m.p; c+=m.c; f+=m.f; });
+  return { items, actual:{ kcal:Math.round(kcal), p:Math.round(p), c:Math.round(c), f:Math.round(f) } };
+}
+
+function mealTargetsForSlot(slot, dailyCalc){
+  const ratio = MEAL_SPLIT[slot];
+  return {
+    kcal: Math.round(dailyCalc.target*ratio),
+    p: Math.round(dailyCalc.protein_g*ratio),
+    c: Math.round(dailyCalc.carb_g*ratio),
+    f: Math.round(dailyCalc.fat_g*ratio)
+  };
+}
+
+function dislikedMatch(meal, dislikedText){
+  if(!dislikedText || !dislikedText.trim()) return false;
+  const words = dislikedText.split(/[,،\n]/).map(w=>w.trim().toLowerCase()).filter(Boolean);
+  if(!words.length) return false;
+  const hay = (meal.ar+' '+meal.en).toLowerCase();
+  return words.some(w=> w && hay.includes(w));
+}
+
+// filter the meal pool for a slot according to the current profile constraints
+function filterMealsForUser(slot, opts){
+  opts = opts || {};
+  const p = state.profile;
+  const hasDiabetes = state.conditions.includes('diabetes');
+  const hasPressure = state.conditions.includes('pressure');
+  return MEALS.filter(m=>{
+    if(m.slot !== slot) return false;
+    const tags = mealTags(m);
+    if(p.dietType==='vegan' && !tags.isVegan) return false;
+    if(p.dietType==='vegetarian' && !tags.isVeg) return false;
+    if(p.allergies.includes('nuts') && tags.hasNuts) return false;
+    if(p.allergies.includes('dairy') && tags.hasDairy) return false;
+    if(p.allergies.includes('egg') && tags.hasEgg) return false;
+    if(p.allergies.includes('gluten') && tags.hasGluten) return false;
+    if(p.allergies.includes('fish') && tags.hasFish) return false;
+    if(hasDiabetes && m.diabetic===false) return false;
+    if(hasPressure && m.lowSodium===false) return false;
+    if(dislikedMatch(m, p.dislikedFoods)) return false;
+    if(opts.requireFish && !tags.hasFish) return false;
+    if(opts.excludeFish && tags.hasFish) return false;
+    if(opts.excludeId && m.id===opts.excludeId) return false;
+    return true;
+  });
+}
+
+function pickForSlot(slot, usedCounts, opts, rng){
+  rng = rng || Math.random;
+  // Hard constraints (diet type, allergies, health conditions, disliked foods,
+  // and — critically — a fish-day requirement) are never relaxed here. If the
+  // properly filtered pool is empty, the caller is responsible for deciding
+  // that in advance (e.g. capping the weekly fish count to what's feasible)
+  // rather than us silently dropping the fish requirement mid-generation.
+  const pool = filterMealsForUser(slot, opts);
+  if(!pool.length) return null;
+
+  // prefer meals not yet used this week for this slot; once every option has
+  // been used at least once, prefer whichever meal(s) have been used the
+  // LEAST so far (spreads repeats evenly) instead of picking a random one
+  let minUsed = Infinity;
+  pool.forEach(m=>{ const n = usedCounts.get(m.id)||0; if(n<minUsed) minUsed = n; });
+  const candidates = pool.filter(m=> (usedCounts.get(m.id)||0) === minUsed);
+
+  // Layer 1 (the plan people see first) leans on staple, everyday-kitchen meals
+  // (pantryTier 1) rather than meals that need specialty items. This takes
+  // priority over budget matching — most staples are already low-cost, and we
+  // don't want a "medium" budget to push someone straight into specialty meals.
+  const staplePool = candidates.filter(m=> (m.pantryTier||1) === 1);
+  let workingPool = staplePool.length ? staplePool : candidates;
+
+  const budget = state.profile.budget;
+  const budgetMatch = workingPool.filter(m=> m.budget===budget);
+  const finalPool = budgetMatch.length ? budgetMatch : workingPool;
+
+  // seeded pseudo-random pick — deterministic for a given rng stream, so the
+  // same week/profile always produces the same plan instead of reshuffling
+  const idx = Math.floor(rng()*finalPool.length) % finalPool.length;
+  const picked = finalPool[idx];
+  usedCounts.set(picked.id, (usedCounts.get(picked.id)||0) + 1);
+  return picked;
+}
+
+/* =========================================================================
+   DATE / WEEK HELPERS
+   ========================================================================= */
+function todayStr(){ return dateToStr(new Date()); }
+function dateToStr(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function strToDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(dateStr, n){ const d=strToDate(dateStr); d.setDate(d.getDate()+n); return dateToStr(d); }
+// week starts Saturday (common in Egypt/Arab region)
+function weekStartOf(dateStr){
+  const d = strToDate(dateStr);
+  const dow = d.getDay(); // 0=Sun..6=Sat
+  const diff = (dow+1)%7; // days since last Saturday
+  d.setDate(d.getDate()-diff);
+  return dateToStr(d);
+}
+const WEEKDAY_AR = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const WEEKDAY_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function weekdayLabel(dateStr){
+  const d = strToDate(dateStr);
+  return state.lang==='ar' ? WEEKDAY_AR[d.getDay()] : WEEKDAY_EN[d.getDay()];
+}
+
+/* =========================================================================
+   CALORIE / MACRO CALCULATION
+   ========================================================================= */
+function computeCalc(){
+  const p = state.profile;
+  const age = Number(p.age), weight = Number(p.weight), height = Number(p.height);
+  let bmr = p.gender==='male'
+    ? 10*weight + 6.25*height - 5*age + 5
+    : 10*weight + 6.25*height - 5*age - 161;
+  const ACTIVITY_MULT = { sedentary:1.2, light:1.375, moderate:1.55, high:1.725, athlete:1.9 };
+  const tdee = bmr * ACTIVITY_MULT[p.activity];
+  const isMinor = age < 18;
+
+  let target;
+  if(isMinor){
+    target = tdee; // never apply deficit/surplus to minors
+  } else if(state.goal==='bulk'){ target = tdee*1.15; }
+  else if(state.goal==='cut'){ target = tdee*0.8; }
+  else { target = tdee; }
+
+  const proteinPerKg = isMinor ? 1.4 : (state.goal==='cut' ? 2.2 : (state.goal==='bulk' ? 1.9 : 1.8));
+  const protein_g = proteinPerKg * weight;
+  const protein_kcal = protein_g*4;
+  const fat_kcal = target*0.27;
+  const fat_g = fat_kcal/9;
+  const carb_kcal = Math.max(target - protein_kcal - fat_kcal, target*0.2);
+  const carb_g = carb_kcal/4;
+
+  return {
+    bmr:Math.round(bmr), tdee:Math.round(tdee), target:Math.round(target),
+    protein_g:Math.round(protein_g), fat_g:Math.round(fat_g), carb_g:Math.round(carb_g),
+    protein_kcal:Math.round(protein_kcal), fat_kcal:Math.round(fat_kcal), carb_kcal:Math.round(carb_kcal),
+    isMinor
+  };
+}
+
+/* =========================================================================
+   WEEK PLAN GENERATION (per real calendar week, persisted)
+   ========================================================================= */
+function weekDates(weekStart){
+  const arr=[]; for(let i=0;i<7;i++) arr.push(addDays(weekStart,i)); return arr;
+}
+
+function buildWeekAssignment(weekStart){
+  const dates = weekDates(weekStart);
+  const usedCounts = { breakfast:new Map(), lunch:new Map(), dinner:new Map() };
+  const assignment = {};
+  const history = {}; // per date+slot: list of meal ids already shown (tier1 + any swaps) — prevents repeats
+  const tier = {};    // per date+slot: current layer number (1 = the plan's original pick)
+
+  // seeded rng: same real calendar week + same profile constraints => same plan every
+  // time it's (re)generated, instead of Math.random() reshuffling meals for no reason
+  const p = state.profile;
+  const seedStr = [
+    weekStart, p.dietType, (p.allergies||[]).slice().sort().join(','), p.budget,
+    p.fishPerWeek, (p.dislikedFoods||'').trim().toLowerCase(), state.conditions.slice().sort().join(',')
+  ].join('|');
+  const rng = createSeededRng(seedStr);
+
+  // decide which dates get fish (lunch), spread as evenly as possible across the
+  // week. The requested count is capped to what's actually achievable under the
+  // person's hard constraints (diet type, allergies, health conditions, disliked
+  // foods) — e.g. a fish allergy means 0 fish days, never a meal that breaks it.
+  const fishAllowed = state.profile.dietType==='normal';
+  const requestedFishCount = fishAllowed ? Math.max(0, Math.min(7, Number(state.profile.fishPerWeek)||0)) : 0;
+  const feasibleFishMeals = requestedFishCount>0 ? filterMealsForUser('lunch', {requireFish:true}) : [];
+  const fishCount = feasibleFishMeals.length>0 ? requestedFishCount : 0;
+  const fishDateSet = new Set();
+  if(fishCount>0){
+    const step = 7/fishCount;
+    for(let i=0;i<fishCount;i++){
+      let idx = Math.min(6, Math.round(i*step));
+      while(fishDateSet.has(dates[idx]) && idx<6) idx++;
+      fishDateSet.add(dates[idx]);
+    }
+  }
+
+  dates.forEach(date=>{
+    const dayAssignment = {};
+    ['breakfast','lunch','dinner'].forEach(slot=>{
+      let opts = {};
+      if(slot==='lunch'){
+        if(fishDateSet.has(date)) opts.requireFish = true;
+        else opts.excludeFish = true;
+      }
+      const meal = pickForSlot(slot, usedCounts[slot], opts, rng);
+      if(meal){
+        dayAssignment[slot] = meal.id;
+        const key = date+'|'+slot;
+        history[key] = [meal.id];
+        tier[key] = 1;
+      }
+    });
+    assignment[date] = dayAssignment;
+  });
+
+  return { weekStart, assignment, history, tier };
+}
+
+function normalizePlan(plan){
+  if(!plan) return plan;
+  if(!plan.history) plan.history = {};
+  if(!plan.tier) plan.tier = {};
+  return plan;
+}
+
+function ensureCurrentWeekPlan(){
+  const ws = weekStartOf(todayStr());
+  if(!state.plan || state.plan.weekStart !== ws){
+    state.plan = buildWeekAssignment(ws);
+    persistPlan();
+  } else {
+    normalizePlan(state.plan);
+  }
+}
+
+function getMealForDate(date, slot){
+  if(!state.plan) return null;
+  const override = state.plan.assignment[date] && state.plan.assignment[date][slot];
+  return override ? MEALS_BY_ID[override] : null;
+}
+
+function historyKey(date, slot){ return date+'|'+slot; }
+function getSwapHistory(date, slot){
+  if(!state.plan) return [];
+  normalizePlan(state.plan);
+  return state.plan.history[historyKey(date,slot)] || [];
+}
+function getMealTier(date, slot){
+  if(!state.plan) return 1;
+  normalizePlan(state.plan);
+  return state.plan.tier[historyKey(date,slot)] || 1;
+}
+// keeps swap alternatives consistent with the day's fish/non-fish character
+// so the weekly fish count set at generation time is never broken by a swap
+function buildSwapOpts(date, slot){
+  let opts = {};
+  if(slot==='lunch'){
+    const hist = getSwapHistory(date, slot);
+    const originalId = hist.length ? hist[0] : (getMealForDate(date,slot) ? getMealForDate(date,slot).id : null);
+    const originalMeal = originalId ? MEALS_BY_ID[originalId] : null;
+    const wasFishDay = originalMeal ? mealTags(originalMeal).hasFish : false;
+    if(wasFishDay) opts.requireFish = true; else opts.excludeFish = true;
+  }
+  return opts;
+}
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+let state = {
+  lang:'ar', theme:'light', screen:'landing', goal:null,
+  profile:{
+    age:'', weight:'', height:'', gender:'male', activity:'moderate', workoutDays:3,
+    dietType:'normal', allergies:[], dislikedFoods:'', budget:'med', fishPerWeek:1, portionSize:'M'
+  },
+  conditions:[],
+  activeDate:todayStr(),
+  plan:null,
+  chatOpen:false, chatMessages:[], chatLoading:false,
+  pet:null, petChosen:false,
+  completions:{}, // { 'YYYY-MM-DD': {breakfast,lunch,dinner} }
+  weightLog:[], // [{date,weight}]
+  swapModal:null, // {date, slot}
+  shoppingOpen:false
+};
+
+/* =========================================================================
+   STORAGE (Claude artifact storage, falls back to localStorage in a real browser)
+   ========================================================================= */
+const AppStorage = {
+  async get(key){
+    if(typeof window.storage !== 'undefined' && window.storage){
+      try{ return await window.storage.get(key, false); } catch(e){ return null; }
+    }
+    try{ const v = localStorage.getItem(key); return v!==null ? { key, value:v } : null; } catch(e){ return null; }
+  },
+  async set(key, value){
+    if(typeof window.storage !== 'undefined' && window.storage){
+      try{ return await window.storage.set(key, value, false); } catch(e){ return null; }
+    }
+    try{ localStorage.setItem(key, value); return { key, value }; } catch(e){ return null; }
+  },
+  async remove(key){
+    if(typeof window.storage !== 'undefined' && window.storage){
+      try{ return await window.storage.delete(key, false); } catch(e){ return null; }
+    }
+    try{ localStorage.removeItem(key); return { key, deleted:true }; } catch(e){ return null; }
+  }
+};
+
+async function persistCompletions(){ try{ await AppStorage.set('diet-app:completions', JSON.stringify(state.completions)); }catch(e){} }
+async function persistPlan(){ try{ await AppStorage.set('diet-app:plan', JSON.stringify(state.plan)); }catch(e){} }
+async function persistProfile(){
+  try{ await AppStorage.set('diet-app:profile', JSON.stringify({ goal:state.goal, profile:state.profile, conditions:state.conditions })); }catch(e){}
+}
+async function persistWeight(){ try{ await AppStorage.set('diet-app:weight', JSON.stringify(state.weightLog)); }catch(e){} }
+
+/* =========================================================================
+   STREAK (derived purely from real completion dates — no manual counters)
+   ========================================================================= */
+function dayComplete(date){
+  const c = state.completions[date];
+  return !!(c && c.breakfast && c.lunch && c.dinner);
+}
+function computeStreak(){
+  let streak = 0;
+  let cursor = todayStr();
+  while(dayComplete(cursor)){
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
+  return streak;
+}
+function weekCompletedCount(){
+  const ws = weekStartOf(todayStr());
+  return weekDates(ws).filter(d=> dayComplete(d)).length;
+}
+
+async function toggleMealDone(date, slot){
+  if(!state.completions[date]) state.completions[date] = { breakfast:false, lunch:false, dinner:false };
+  state.completions[date][slot] = !state.completions[date][slot];
+  await persistCompletions();
+  render();
+}
+
+async function choosePet(pet){
+  if(pet===null){ state.petChosen = false; render(); return; }
+  state.pet = pet; state.petChosen = true;
+  try{ await AppStorage.set('diet-app:pet', pet); }catch(e){}
+  render();
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+async function init(){
+  try{ const r = await AppStorage.get('diet-app:pet'); if(r && r.value){ state.pet = r.value; state.petChosen = true; } }catch(e){}
+  try{ const r = await AppStorage.get('diet-app:completions'); if(r && r.value){ state.completions = JSON.parse(r.value); } }catch(e){}
+  try{ const r = await AppStorage.get('diet-app:weight'); if(r && r.value){ state.weightLog = JSON.parse(r.value); } }catch(e){}
+  try{
+    const r = await AppStorage.get('diet-app:profile');
+    if(r && r.value){
+      const d = JSON.parse(r.value);
+      if(d.goal && d.profile){
+        state.goal = d.goal;
+        state.profile = Object.assign({}, state.profile, d.profile);
+        state.conditions = d.conditions || [];
+        state.screen = 'results';
+      }
+    }
+  }catch(e){}
+  try{
+    const r = await AppStorage.get('diet-app:plan');
+    if(r && r.value){ state.plan = JSON.parse(r.value); }
+  }catch(e){}
+
+  if(state.screen==='results') ensureCurrentWeekPlan();
+  render();
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+function ringSVG(pct, color, value, unit){
+  const r = 30, c = 2*Math.PI*r;
+  const offset = c - (Math.max(0,Math.min(pct,100))/100)*c;
+  return `<div class="ring"><svg viewBox="0 0 74 74">
+      <circle cx="37" cy="37" r="${r}" fill="none" stroke="#EFE7D3" stroke-width="7"/>
+      <circle cx="37" cy="37" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"/>
+    </svg><div class="ring-num"><b>${value}</b><span>${unit}</span></div></div>`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  document.documentElement.dir = state.lang==='ar' ? 'rtl':'ltr';
+  document.documentElement.lang = state.lang;
+  document.documentElement.setAttribute('data-theme', state.theme);
+
+  const sunIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+  const moonIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+  let html = `<div class="topbar">
+      <button class="lang-btn" onclick="toggleLang()">${state.lang==='ar' ? 'English' : 'العربية'}</button>
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="theme">${state.theme==='dark' ? sunIcon : moonIcon}</button>
+    </div>`;
+
+  if(state.screen==='form') html += `<button class="back-btn" onclick="goTo('landing')">${state.lang==='ar' ? '‹ رجوع':'‹ Back'}</button>`;
+  if(state.screen==='results') html += `<button class="back-btn" onclick="startOver()">${t().startOver}</button>`;
+
+  html += `<div class="wrap">`;
+  if(state.screen==='landing') html += renderLanding();
+  else if(state.screen==='form') html += renderForm();
+  else if(state.screen==='results') html += renderResults();
+  html += `</div>`;
+
+  if(state.screen==='results'){
+    html += `<button class="chat-fab" onclick="openChat()" aria-label="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+    </button>`;
+  }
+
+  if(state.chatOpen) html += renderChat();
+  if(state.swapModal) html += renderSwapModal();
+  if(state.shoppingOpen) html += renderShoppingModal();
+
+  app.innerHTML = html;
+
+  if(state.chatOpen){
+    const body = document.getElementById('chatBody');
+    if(body) body.scrollTop = body.scrollHeight;
+    const input = document.getElementById('chatInput');
+    if(input) input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendChat(); });
+  }
+}
+
+function renderLanding(){
+  const L = t();
+  return `
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 3 17 3c0 2.5-2 3.5-2 3.5C21 8 21 13 21 13a8 8 0 0 1-8 7z"/><path d="M11 20v-8"/><path d="M11 12l7-7"/></svg></div>
+      <h1>${L.appName}</h1>
+      <p>${L.tagline}</p>
+    </div>
+    <div class="goal-title"><h2>${L.chooseGoal}</h2><div><span>${L.chooseGoalSub}</span></div></div>
+    <div class="goal-grid">
+      ${L.goals.map(g=>`
+        <div class="goal-card" onclick="selectGoal('${g.key}')">
+          <div class="goal-icon">${g.icon}</div>
+          <div class="goal-text"><h3>${g.title}</h3><p>${g.desc}</p></div>
+          <div class="goal-arrow">${state.lang==='ar' ? '‹':'›'}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderForm(){
+  const L = t(); const p = state.profile;
+  const isMinor = p.age && Number(p.age) < 18;
+  return `
+    <div class="form-card">
+      <div class="section-label">${L.basicInfo}</div>
+      <div class="field-row">
+        <div class="field"><label>${L.age}</label><input type="number" min="10" max="90" maxlength="2" inputmode="numeric" value="${p.age}" oninput="updateProfile('age', this.value)" onblur="validateProfileField('age')"></div>
+        <div class="field"><label>${L.weight}</label><input type="number" min="30" max="250" maxlength="3" inputmode="decimal" value="${p.weight}" oninput="updateProfile('weight', this.value)" onblur="validateProfileField('weight')"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>${L.height}</label><input type="number" min="100" max="230" maxlength="3" inputmode="numeric" value="${p.height}" oninput="updateProfile('height', this.value)" onblur="validateProfileField('height')"></div>
+        <div class="field"><label>${L.gender}</label>
+          <div class="pill-group">
+            <div class="pill ${p.gender==='male'?'active':''}" onclick="updateProfile('gender','male')">${L.male}</div>
+            <div class="pill ${p.gender==='female'?'active':''}" onclick="updateProfile('gender','female')">${L.female}</div>
+          </div>
+        </div>
+      </div>
+      <div id="minorNoticeSlot">${isMinor ? `<div class="notice-banner">⚠️ ${L.minorNotice}</div>` : ''}</div>
+
+      <div class="section-label">${L.activityLevel}</div>
+      <div class="pill-group">${L.activities.map(a=>`<div class="pill ${p.activity===a.key?'active':''}" onclick="updateProfile('activity','${a.key}')">${a.title}</div>`).join('')}</div>
+      <div class="pill-desc">${L.activities.find(a=>a.key===p.activity).desc}</div>
+
+      <div class="section-label">${L.workoutDays}</div>
+      <div class="stepper"><button onclick="stepField('workoutDays',-1,0,7)">−</button><div class="val">${p.workoutDays}</div><button onclick="stepField('workoutDays',1,0,7)">+</button></div>
+
+      <div class="section-label">${L.dietType}</div>
+      <div class="pill-group">${L.diets.map(d=>`<div class="pill ${p.dietType===d.key?'active':''}" onclick="updateProfile('dietType','${d.key}')">${d.title}</div>`).join('')}</div>
+      <div class="pill-desc">${L.diets.find(d=>d.key===p.dietType).desc}</div>
+
+      <div class="section-label">${L.fishFreqLabel}</div>
+      <div class="stepper"><button onclick="stepField('fishPerWeek',-1,0,7)" ${p.dietType!=='normal'?'disabled':''}>−</button><div class="val">${p.dietType==='normal' ? p.fishPerWeek : 0}</div><button onclick="stepField('fishPerWeek',1,0,7)" ${p.dietType!=='normal'?'disabled':''}>+</button></div>
+
+      <div class="section-label">${L.portionLabel}</div>
+      <div class="pill-group">
+        <div class="pill ${p.portionSize==='S'?'active':''}" onclick="updateProfile('portionSize','S')">${L.portionS}</div>
+        <div class="pill ${p.portionSize==='M'?'active':''}" onclick="updateProfile('portionSize','M')">${L.portionM}</div>
+        <div class="pill ${p.portionSize==='L'?'active':''}" onclick="updateProfile('portionSize','L')">${L.portionL}</div>
+      </div>
+
+      <div class="section-label">${L.healthCond}</div>
+      <div style="font-size:11px;color:var(--ink-soft);margin-bottom:10px;">${L.condOptional}</div>
+      <div class="cond-row">
+        <div class="cond-chip ${state.conditions.includes('diabetes')?'active':''}" onclick="toggleCondition('diabetes')"><span class="dot"></span>${L.condDiabetes}</div>
+        <div class="cond-chip ${state.conditions.includes('pressure')?'active':''}" onclick="toggleCondition('pressure')"><span class="dot"></span>${L.condPressure}</div>
+      </div>
+
+      <div class="section-label">${L.allergiesTitle}</div>
+      <div style="font-size:11px;color:var(--ink-soft);margin-bottom:10px;">${L.allergiesSub}</div>
+      <div class="cond-row">
+        ${[['nuts',L.allergyNuts],['dairy',L.allergyDairy],['egg',L.allergyEgg],['gluten',L.allergyGluten],['fish',L.allergyFish]].map(([k,label])=>`
+          <div class="cond-chip ${p.allergies.includes(k)?'active':''}" onclick="toggleAllergy('${k}')"><span class="dot"></span>${label}</div>
+        `).join('')}
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>${L.dislikedLabel}</label>
+        <input type="text" value="${p.dislikedFoods.replace(/"/g,'&quot;')}" placeholder="${L.dislikedPlaceholder}" oninput="updateProfile('dislikedFoods', this.value)">
+      </div>
+
+      <div class="section-label">${L.budgetLabel}</div>
+      <div class="pill-group">
+        <div class="pill ${p.budget==='low'?'active':''}" onclick="updateProfile('budget','low')">${L.budgetLow}</div>
+        <div class="pill ${p.budget==='med'?'active':''}" onclick="updateProfile('budget','med')">${L.budgetMed}</div>
+        <div class="pill ${p.budget==='high'?'active':''}" onclick="updateProfile('budget','high')">${L.budgetHigh}</div>
+      </div>
+
+      <button class="cta" onclick="generatePlan()">${L.generate}</button>
+      <div id="formErr"></div>
+    </div>
+  `;
+}
+
+function renderResults(){
+  const L = t();
+  ensureCurrentWeekPlan();
+  const c = computeCalc();
+  const proteinPct = Math.round((c.protein_kcal/c.target)*100);
+  const carbPct = Math.round((c.carb_kcal/c.target)*100);
+  const fatPct = Math.round((c.fat_kcal/c.target)*100);
+
+  let tip = L.tipNone;
+  if(state.conditions.includes('diabetes') && state.conditions.includes('pressure')) tip = L.tipBoth;
+  else if(state.conditions.includes('diabetes')) tip = L.tipDiabetes;
+  else if(state.conditions.includes('pressure')) tip = L.tipPressure;
+
+  const ws = weekStartOf(todayStr());
+  const dates = weekDates(ws);
+  const activeDate = dates.includes(state.activeDate) ? state.activeDate : todayStr();
+  state.activeDate = activeDate;
+
+  const bMeal = getMealForDate(activeDate,'breakfast');
+  const lMeal = getMealForDate(activeDate,'lunch');
+  const dMeal = getMealForDate(activeDate,'dinner');
+
+  return `
+    <div class="summary-card">
+      <div class="kcal">${c.target.toLocaleString()}</div>
+      <div class="kcal-label">${L.dailyTarget} · ${L.kcalUnit}</div>
+      <div class="summary-sub">
+        <div><div class="n">${c.bmr}</div><div class="l">${L.bmr}</div></div>
+        <div><div class="n">${c.tdee}</div><div class="l">${L.tdee}</div></div>
+      </div>
+    </div>
+
+    ${c.isMinor ? `<div class="notice-banner">⚠️ ${L.minorNotice}</div>` : ''}
+
+    ${renderStreak()}
+    ${renderDashboard()}
+
+    <div class="macro-row">
+      <div class="macro-item">${ringSVG(proteinPct, 'var(--coral)', c.protein_g, L.gUnit)}<div class="macro-name">${L.protein}</div><div class="macro-pct">${proteinPct}%</div></div>
+      <div class="macro-item">${ringSVG(carbPct, 'var(--gold)', c.carb_g, L.gUnit)}<div class="macro-name">${L.carbs}</div><div class="macro-pct">${carbPct}%</div></div>
+      <div class="macro-item">${ringSVG(fatPct, 'var(--blue)', c.fat_g, L.gUnit)}<div class="macro-name">${L.fat}</div><div class="macro-pct">${fatPct}%</div></div>
+    </div>
+
+    <div class="tips-card"><div>💡</div><div>${tip}</div></div>
+
+    <div>
+      <div class="section-label" style="margin-top:0;">${L.weekPlan}</div>
+      <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">${L.weekPlanSub}</div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="tool-btn" onclick="openShopping()">🛒 ${L.shoppingBtn}</div>
+    </div>
+
+    <div class="day-tabs">
+      ${dates.map(d=>{
+        const isToday = d===todayStr();
+        const dObj = strToDate(d);
+        return `<div class="day-tab ${d===activeDate?'active':''} ${isToday?'today':''}" onclick="setActiveDate('${d}')">
+          ${weekdayLabel(d)}<span class="dnum">${dObj.getDate()}</span>${dayComplete(d)?'<span class="day-check">✅</span>':''}
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${bMeal ? renderMealCard(L.breakfast,'🌅',bMeal,activeDate,'breakfast',c) : ''}
+    ${lMeal ? renderMealCard(L.lunch,'☀️',lMeal,activeDate,'lunch',c) : ''}
+    ${dMeal ? renderMealCard(L.dinner,'🌙',dMeal,activeDate,'dinner',c) : ''}
+
+    <div class="notice-banner">ℹ️ ${L.approxNote}</div>
+  `;
+}
+
+function renderStreak(){
+  const L = t();
+  if(!state.petChosen){
+    return `
+      <div class="pet-card">
+        <div class="pet-card-title">${L.choosePetTitle}</div>
+        <div class="pet-card-sub">${L.choosePetSub}</div>
+        <div class="pet-options">
+          <div class="pet-opt" onclick="choosePet('dog')">🐶<span>${L.dog}</span></div>
+          <div class="pet-opt" onclick="choosePet('cat')">🐱<span>${L.cat}</span></div>
+        </div>
+      </div>
+    `;
+  }
+  const emoji = state.pet==='dog' ? '🐶' : '🐱';
+  return `
+    <div class="streak-card">
+      <div class="streak-pet">${emoji}</div>
+      <div class="streak-info"><div class="streak-num">${computeStreak()}</div><div class="streak-label">${L.streakSuffix}</div></div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <div class="streak-change" onclick="choosePet(null)">${L.changePet}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashboard(){
+  const L = t();
+  const today = todayStr();
+  const c = state.completions[today] || {};
+  const doneToday = ['breakfast','lunch','dinner'].filter(s=>c[s]).length;
+  const weekDone = weekCompletedCount();
+  const pct = Math.round((doneToday/3)*100);
+  const streak = computeStreak();
+
+  const dailyCalc = computeCalc();
+  const portionMult = PORTION_MULT[state.profile.portionSize] || 1;
+  let consumed = {kcal:0,p:0,c:0,f:0};
+  ['breakfast','lunch','dinner'].forEach(slot=>{
+    if(!c[slot]) return;
+    const meal = getMealForDate(today, slot);
+    if(!meal) return;
+    const mealTargets = mealTargetsForSlot(slot, dailyCalc);
+    const scaled = scaleMeal(meal, mealTargets, portionMult);
+    consumed.kcal += scaled.actual.kcal; consumed.p += scaled.actual.p; consumed.c += scaled.actual.c; consumed.f += scaled.actual.f;
+  });
+  const kcalShort = L.kcalUnit.split('/')[0];
+
+  const wl = state.weightLog.slice().sort((a,b)=> a.date<b.date?-1:1);
+  let trendHtml = '';
+  if(wl.length>=1){
+    const last = wl[wl.length-1];
+    if(wl.length>=2){
+      const first = wl[0];
+      const diff = (last.weight - first.weight);
+      const dir = diff>0.05 ? L.weightTrendUp : diff<-0.05 ? L.weightTrendDown : L.weightTrendSame;
+      trendHtml = `<div class="weight-trend"><b>${last.weight} kg</b> — ${dir} ${Math.abs(diff).toFixed(1)}kg ${L.weightSince}</div>`;
+    } else {
+      trendHtml = `<div class="weight-trend"><b>${last.weight} kg</b></div>`;
+    }
+  }
+
+  return `
+    <div class="dash-card">
+      <div class="dash-title">${L.dashboard}</div>
+      <div class="dash-row">
+        ${ringSVG(pct, 'var(--forest-2)', doneToday+'/3', '')}
+        <div class="dash-stats">
+          <div class="dash-stat"><span>${L.todayProgress}</span><b>${doneToday}/3</b></div>
+          <div class="dash-stat"><span>${L.weekProgress}</span><b>${weekDone}/7</b></div>
+          <div class="dash-stat"><span>${L.dashStreakLabel}</span><b>${streak} 🔥</b></div>
+        </div>
+      </div>
+      <div class="dash-stat" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);">
+        <span>${L.dashCalConsumed}</span><b>${consumed.kcal} / ${dailyCalc.target} ${kcalShort}</b>
+      </div>
+      <div class="dash-stat">
+        <span>${L.dashMacrosToday}</span>
+        <b>${L.protein.slice(0,3)} ${consumed.p}/${dailyCalc.protein_g}${L.gUnit} · ${L.carbs.slice(0,3)} ${consumed.c}/${dailyCalc.carb_g}${L.gUnit} · ${L.fat.slice(0,3)} ${consumed.f}/${dailyCalc.fat_g}${L.gUnit}</b>
+      </div>
+      <div class="weight-row">
+        <input id="weightInput" type="number" step="0.1" placeholder="${L.weightPlaceholder}">
+        <button onclick="logWeight()">${L.weightSave}</button>
+      </div>
+      ${trendHtml}
+    </div>
+  `;
+}
+
+function renderMealCard(slotLabel, slotIcon, meal, date, slotKey, dailyCalc){
+  const L = t();
+  const name = state.lang==='ar' ? meal.ar : meal.en;
+  const tags = mealTags(meal);
+  const badges = [];
+  if(tags.hasFish) badges.push(`<span class="badge fish">🐟 ${L.fishDay}</span>`);
+  if(meal.diabetic) badges.push(`<span class="badge">${state.lang==='ar'?'مناسب للسكر':'Diabetic-friendly'}</span>`);
+  if(meal.lowSodium) badges.push(`<span class="badge">${state.lang==='ar'?'صوديوم منخفض':'Low sodium'}</span>`);
+  const tier = getMealTier(date, slotKey);
+  if(tier>1) badges.push(`<span class="badge">🔄 ${L.swapLevelLabel} ${tier}</span>`);
+
+  const mealTargets = mealTargetsForSlot(slotKey, dailyCalc);
+  const portionMult = PORTION_MULT[state.profile.portionSize] || 1;
+  const scaled = scaleMeal(meal, mealTargets, portionMult);
+
+  const ingHtml = `<ul class="ing-list">${scaled.items.filter(i=>i.g>0).map(i=>{
+    const iname = state.lang==='ar' ? ING[i.id].ar : ING[i.id].en;
+    return `<li><span>${iname}</span><b>${i.g} ${state.lang==='ar'?'جم':'g'}</b></li>`;
+  }).join('')}</ul>`;
+
+  const kcalShort = L.kcalUnit.split('/')[0];
+  const actualLine = `${L.actual}: ${scaled.actual.kcal} ${kcalShort} · ${L.protein.slice(0,3)} ${scaled.actual.p}${L.gUnit} · ${L.carbs.slice(0,3)} ${scaled.actual.c}${L.gUnit} · ${L.fat.slice(0,3)} ${scaled.actual.f}${L.gUnit}`;
+  const targetLine = `${L.target}: ${mealTargets.kcal} ${kcalShort} · ${L.protein.slice(0,3)} ${mealTargets.p}${L.gUnit} · ${L.carbs.slice(0,3)} ${mealTargets.c}${L.gUnit} · ${L.fat.slice(0,3)} ${mealTargets.f}${L.gUnit}`;
+
+  const checked = !!(state.completions[date] && state.completions[date][slotKey]);
+
+  return `
+    <div class="meal-card">
+      <div class="meal-tag">${meal.icon}</div>
+      <div class="meal-body">
+        <div class="meal-slot">${slotIcon} ${slotLabel}</div>
+        <h4>${name}</h4>
+        <div class="meal-macro-line">${actualLine}</div>
+        <div class="meal-macro-line" style="opacity:.75;">${targetLine}</div>
+        ${ingHtml}
+        <div class="meal-badges">${badges.join('')}</div>
+      </div>
+      <div class="meal-actions">
+        <div class="meal-check ${checked?'checked':''}" onclick="toggleMealDone('${date}', '${slotKey}')">✓</div>
+        <div class="meal-swap" onclick="openSwap('${date}','${slotKey}')" title="${L.swapBtn}">🔄</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- swap modal ---------- */
+function openSwap(date, slot){ state.swapModal = { date, slot }; render(); }
+function closeSwap(){ state.swapModal = null; render(); }
+
+function renderSwapModal(){
+  const L = t();
+  const { date, slot } = state.swapModal;
+  const dailyCalc = computeCalc();
+  const mealTargets = mealTargetsForSlot(slot, dailyCalc);
+  const portionMult = PORTION_MULT[state.profile.portionSize] || 1;
+  const usedHistory = getSwapHistory(date, slot);
+  const currentTier = getMealTier(date, slot);
+  const nextTier = Math.min(3, currentTier + 1);
+
+  // strict pool: respects diet/allergy/health-condition/dislike/fish-day constraints,
+  // and never re-offers a meal already shown for this exact slot (layers 1→2→3 stay distinct)
+  const pool = filterMealsForUser(slot, buildSwapOpts(date, slot)).filter(m=> !usedHistory.includes(m.id));
+
+  // Layer 1 leans on kitchen staples (pantryTier 1). Swapping once must offer
+  // ONLY pantryTier 2, and swapping again must offer ONLY pantryTier 3. This is
+  // a hard boundary: there is no fallback to another tier and no fallback to
+  // the wider pool if the required tier comes up short — an empty tier means
+  // an empty list, full stop.
+  const wantTier = nextTier; // 2 on first swap, 3 on second swap+
+  const tierPool = pool.filter(m=> (m.pantryTier||1) === wantTier);
+
+  // Budget is a hard constraint here too, not a soft preference to relax:
+  // if nothing in this tier matches the person's budget, that's an empty list,
+  // not an invitation to show a pricier/cheaper meal instead.
+  const budget = state.profile.budget;
+  const workingPool = tierPool.filter(m=> m.budget===budget);
+
+  // rank by closeness of the real, target-scaled macros — genuine calorie/macro similarity
+  const shortlist = workingPool.map(m=>{
+    const scaled = scaleMeal(m, mealTargets, portionMult);
+    const dist = Math.abs(scaled.actual.kcal-mealTargets.kcal)
+      + Math.abs(scaled.actual.p-mealTargets.p)*4
+      + Math.abs(scaled.actual.c-mealTargets.c)
+      + Math.abs(scaled.actual.f-mealTargets.f)*2;
+    return { m, dist, scaled };
+  }).sort((a,b)=> a.dist-b.dist).slice(0,5);
+
+  return `
+    <div class="ov-overlay" onclick="closeOverlayBg(event,'swap')">
+      <div class="ov-panel" onclick="event.stopPropagation()">
+        <div class="ov-head">
+          <div class="av">🔄</div>
+          <div><h3>${L.swapTitle}</h3><p>${L.swapLevelLabel} ${nextTier}</p></div>
+          <button class="ov-close" onclick="closeSwap()">✕</button>
+        </div>
+        <div class="ov-body">
+          ${shortlist.length===0 ? `<p style="font-size:13px;color:var(--ink-soft);">${L.swapNoOptions}</p>` : shortlist.map(r=>{
+            const name = state.lang==='ar' ? r.m.ar : r.m.en;
+            const kcalShort = L.kcalUnit.split('/')[0];
+            return `<div class="swap-opt" onclick="applySwap('${date}','${slot}','${r.m.id}')">
+              <div class="si">${r.m.icon}</div>
+              <div class="sn"><h5>${name}</h5><span>${r.scaled.actual.kcal} ${kcalShort} · ${L.protein.slice(0,3)} ${r.scaled.actual.p}${L.gUnit} · ${L.carbs.slice(0,3)} ${r.scaled.actual.c}${L.gUnit} · ${L.fat.slice(0,3)} ${r.scaled.actual.f}${L.gUnit}</span></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Defensive integrity check run before every swap is persisted — the modal only
+// ever offers pre-validated options, but this guarantees a swap can never be
+// saved if it (a) doesn't exist, (b) doesn't belong to this slot, (c) breaks
+// diet type / allergies / health conditions / disliked foods / fish-day /
+// budget, (d) repeats a meal already in this slot's history, or (e) doesn't
+// belong to the exact tier the current swap is supposed to land on.
+function isValidSwapCandidate(date, slot, mealId){
+  const meal = MEALS_BY_ID[mealId];
+  if(!meal) return { ok:false, reason:'meal-not-found' };
+  if(meal.slot !== slot) return { ok:false, reason:'wrong-slot' };
+  const allowed = filterMealsForUser(slot, buildSwapOpts(date, slot));
+  if(!allowed.some(m=> m.id===mealId)) return { ok:false, reason:'breaks-constraints' };
+  if(meal.budget !== state.profile.budget) return { ok:false, reason:'breaks-budget' };
+  const hist = getSwapHistory(date, slot);
+  if(hist.includes(mealId)) return { ok:false, reason:'already-in-history' };
+  const currentTier = getMealTier(date, slot);
+  const expectedTier = Math.min(3, currentTier + 1);
+  if((meal.pantryTier||1) !== expectedTier) return { ok:false, reason:'wrong-tier' };
+  return { ok:true };
+}
+
+async function applySwap(date, slot, mealId){
+  const check = isValidSwapCandidate(date, slot, mealId);
+  if(!check.ok){
+    // should never happen from the UI (the modal only lists valid, unvalidated
+    // options never appear) — ignore rather than corrupt the saved plan
+    render();
+    return;
+  }
+  if(!state.plan.assignment[date]) state.plan.assignment[date] = {};
+  state.plan.assignment[date][slot] = mealId;
+  normalizePlan(state.plan);
+  const key = historyKey(date, slot);
+  const hist = state.plan.history[key] || [];
+  hist.push(mealId);
+  state.plan.history[key] = hist;
+  // the new tier is always exactly one step past the current one (capped at 3) —
+  // computed the same deterministic way the modal itself offered it
+  state.plan.tier[key] = Math.min(3, (state.plan.tier[key]||1) + 1);
+  await persistPlan();
+  state.swapModal = null;
+  render();
+}
+
+function closeOverlayBg(e, which){
+  if(e.target.classList.contains('ov-overlay')){
+    if(which==='swap') closeSwap();
+    if(which==='shopping') closeShopping();
+  }
+}
+
+/* ---------- shopping list ---------- */
+function openShopping(){ state.shoppingOpen = true; render(); }
+function closeShopping(){ state.shoppingOpen = false; render(); }
+
+function buildShoppingList(){
+  const dailyCalc = computeCalc();
+  const portionMult = PORTION_MULT[state.profile.portionSize] || 1;
+  const ws = weekStartOf(todayStr());
+  const totals = {}; // id -> grams
+
+  weekDates(ws).forEach(date=>{
+    ['breakfast','lunch','dinner'].forEach(slot=>{
+      const meal = getMealForDate(date, slot);
+      if(!meal) return;
+      const mealTargets = mealTargetsForSlot(slot, dailyCalc);
+      const scaled = scaleMeal(meal, mealTargets, portionMult);
+      scaled.items.forEach(i=>{
+        if(i.g<=0) return;
+        totals[i.id] = (totals[i.id]||0) + i.g;
+      });
+    });
+  });
+
+  return Object.keys(totals)
+    .map(id=>({ id, grams: totals[id] }))
+    .sort((a,b)=> b.grams - a.grams);
+}
+
+function renderShoppingModal(){
+  const L = t();
+  const list = buildShoppingList();
+  return `
+    <div class="ov-overlay" onclick="closeOverlayBg(event,'shopping')">
+      <div class="ov-panel" onclick="event.stopPropagation()">
+        <div class="ov-head">
+          <div class="av">🛒</div>
+          <div><h3>${L.shoppingTitle}</h3><p>${L.shoppingSub}</p></div>
+          <button class="ov-close" onclick="closeShopping()">✕</button>
+        </div>
+        <div class="ov-body">
+          <div class="shop-group">
+            ${list.map(i=>{
+              const name = state.lang==='ar' ? ING[i.id].ar : ING[i.id].en;
+              const display = i.grams>=1000 ? (i.grams/1000).toFixed(2)+' kg' : Math.round(i.grams)+(state.lang==='ar'?' جم':' g');
+              return `<div class="shop-item"><span>${name}</span><b>${display}</b></div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- weight tracking ---------- */
+async function logWeight(){
+  const input = document.getElementById('weightInput');
+  if(!input || !input.value) return;
+  const val = Number(input.value);
+  if(!val || val<=0) return;
+  const today = todayStr();
+  const existing = state.weightLog.find(e=>e.date===today);
+  if(existing) existing.weight = val;
+  else state.weightLog.push({ date:today, weight:val });
+  await persistWeight();
+  render();
+}
+
+/* =========================================================================
+   ACTIONS
+   ========================================================================= */
+function toggleLang(){ state.lang = state.lang==='ar' ? 'en' : 'ar'; render(); }
+function toggleTheme(){ state.theme = state.theme==='light' ? 'dark' : 'light'; render(); }
+function selectGoal(key){ state.goal = key; state.screen = 'form'; render(); }
+function goTo(screen){ state.screen = screen; render(); }
+
+function startOver(){
+  state = Object.assign({}, state, {
+    screen:'landing', goal:null, plan:null, activeDate:todayStr(),
+    profile:{ age:'', weight:'', height:'', gender:'male', activity:'moderate', workoutDays:3,
+      dietType:'normal', allergies:[], dislikedFoods:'', budget:'med', fishPerWeek:1, portionSize:'M' },
+    conditions:[], chatOpen:false, chatMessages:[], completions:{}, swapModal:null, shoppingOpen:false
+  });
+  persistCompletions();
+  AppStorage.remove('diet-app:profile');
+  AppStorage.remove('diet-app:plan');
+  render();
+}
+
+function updateProfile(key, val){
+  state.profile[key] = val;
+  // Text/number fields the person is actively typing into must NOT trigger a full
+  // re-render — rebuilding the DOM on every keystroke destroys and recreates the
+  // input, which drops focus and closes the mobile keyboard mid-typing. We only
+  // patch the one small bit of UI that depends on live typing (the minor notice).
+  const liveFields = ['age','weight','height','dislikedFoods'];
+  if(liveFields.includes(key)){
+    if(key==='age') patchMinorNotice();
+    return;
+  }
+  render();
+}
+function patchMinorNotice(){
+  const slot = document.getElementById('minorNoticeSlot');
+  if(!slot) return;
+  const p = state.profile;
+  const isMinor = p.age && Number(p.age) < 18;
+  slot.innerHTML = isMinor ? `<div class="notice-banner">⚠️ ${t().minorNotice}</div>` : '';
+}
+// runs when the person leaves the field (blur) — clamps age/weight/height into a
+// sensible range instead of silently accepting garbage, without disturbing typing
+function validateProfileField(key){
+  const ranges = { age:[10,90], weight:[30,250], height:[100,230] };
+  if(!ranges[key]) return;
+  const raw = state.profile[key];
+  if(raw===''){ render(); return; }
+  let val = Number(raw);
+  if(isNaN(val)){ state.profile[key] = ''; render(); return; }
+  val = Math.round(val);
+  val = Math.max(ranges[key][0], Math.min(ranges[key][1], val));
+  state.profile[key] = String(val);
+  render();
+}
+function stepField(field, delta, min, max){
+  let v = Number(state.profile[field]) + delta;
+  v = Math.max(min, Math.min(max, v));
+  state.profile[field] = v;
+  render();
+}
+function toggleCondition(key){
+  const idx = state.conditions.indexOf(key);
+  if(idx>-1) state.conditions.splice(idx,1); else state.conditions.push(key);
+  render();
+}
+function toggleAllergy(key){
+  const idx = state.profile.allergies.indexOf(key);
+  if(idx>-1) state.profile.allergies.splice(idx,1); else state.profile.allergies.push(key);
+  render();
+}
+function setActiveDate(d){ state.activeDate = d; render(); }
+
+function generatePlan(){
+  const p = state.profile;
+  const L = t();
+  const valid = p.age && p.weight && p.height && Number(p.age)>=10 && Number(p.age)<=90 &&
+    Number(p.weight)>=30 && Number(p.weight)<=250 && Number(p.height)>=100 && Number(p.height)<=230;
+  if(!valid){
+    const err = document.getElementById('formErr');
+    if(err) err.innerHTML = `<div class="err">${L.fillAll}</div>`;
+    return;
+  }
+  const ws = weekStartOf(todayStr());
+  state.plan = buildWeekAssignment(ws);
+  state.activeDate = todayStr();
+  state.screen = 'results';
+  persistProfile();
+  persistPlan();
+  render();
+}
+
+/* =========================================================================
+   CHAT — hybrid: safe direct call only inside a Claude artifact preview,
+   otherwise calls your own backend proxy at /api/chat (see SETUP file).
+   No API key is ever embedded in this file.
+   ========================================================================= */
+function openChat(){ state.chatOpen = true; render(); }
+function closeChat(){ state.chatOpen = false; render(); }
+function closeChatOverlay(e){ if(e.target.classList.contains('ov-overlay')) closeChat(); }
+
+function quickAsk(text){
+  const input = document.getElementById('chatInput');
+  if(input) input.value = text;
+  sendChat(text);
+}
+
+function runningInsideClaudeArtifact(){
+  return typeof window.storage !== 'undefined' && !!window.storage;
+}
+
+async function callAI(history, systemPrompt){
+  if(runningInsideClaudeArtifact()){
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, system: systemPrompt, messages: history })
+    });
+    const data = await response.json();
+    if(data && data.content) return data.content.map(b=>b.text||"").filter(Boolean).join("\n").trim();
+    throw new Error('empty response');
+  } else {
+    // Real deployed app: talk to your own backend proxy, which holds the API key server-side.
+    // See SETUP.md / worker.js for a ready-made Cloudflare Worker you can deploy.
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history, system: systemPrompt })
+    });
+    if(!response.ok) throw new Error('backend not available');
+    const data = await response.json();
+    return data.reply || '';
+  }
+}
+
+async function sendChat(presetText){
+  const input = document.getElementById('chatInput');
+  const text = presetText || (input ? input.value.trim() : '');
+  if(!text || state.chatLoading) return;
+  state.chatMessages.push({ role:'user', content:text });
+  state.chatLoading = true;
+  render();
+
+  try{
+    const c = computeCalc();
+    const L = t();
+    const dietLabel = L.diets.find(d=>d.key===state.profile.dietType).title;
+    const conds = state.conditions.length ? state.conditions.join(', ') : (state.lang==='ar'?'لا يوجد':'none');
+    const allergies = state.profile.allergies.length ? state.profile.allergies.join(', ') : (state.lang==='ar'?'لا يوجد':'none');
+    const langName = state.lang==='ar' ? 'Arabic (Egyptian colloquial, friendly and simple)' : 'English (friendly and simple)';
+
+    const systemPrompt = `You are a friendly nutrition assistant inside a diet-planning app called ${L.appName}.
+Answer the user's question about their personal diet plan below. Keep answers short (2-5 sentences), practical, warm, and never give dangerous medical advice - suggest seeing a doctor for medical concerns beyond general nutrition.
+Respond ONLY in ${langName}.
+
+User profile:
+- Goal: ${state.goal}
+- Age: ${state.profile.age}, Weight: ${state.profile.weight}kg, Height: ${state.profile.height}cm, Gender: ${state.profile.gender}
+- Activity level: ${state.profile.activity}, Workout days/week: ${state.profile.workoutDays}
+- Diet type: ${dietLabel}
+- Allergies: ${allergies}
+- Health conditions: ${conds}
+- Daily calorie target: ${c.target} kcal
+- Protein: ${c.protein_g}g, Carbs: ${c.carb_g}g, Fat: ${c.fat_g}g`;
+
+    const history = state.chatMessages.map(m=>({ role: m.role==='user'?'user':'assistant', content: m.content }));
+    const reply = await callAI(history, systemPrompt);
+    state.chatMessages.push({ role:'assistant', content: reply || '...' });
+  }catch(err){
+    const msg = runningInsideClaudeArtifact()
+      ? (state.lang==='ar' ? 'حصل خطأ في الاتصال، حاول تاني.' : 'Something went wrong, please try again.')
+      : t().chatUnavailable;
+    state.chatMessages.push({ role:'assistant', content: msg });
+  }
+  state.chatLoading = false;
+  render();
+  const inputEl = document.getElementById('chatInput');
+  if(inputEl) inputEl.value='';
+}
+
+function renderChat(){
+  const L = t();
+  const msgs = state.chatMessages;
+  return `
+    <div class="ov-overlay" onclick="closeChatOverlay(event)">
+      <div class="ov-panel" onclick="event.stopPropagation()">
+        <div class="ov-head">
+          <div class="av">🌿</div>
+          <div><h3>${L.chatTitle}</h3><p>${L.chatSub}</p></div>
+          <button class="ov-close" onclick="closeChat()">✕</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+          <div class="msg bot">${L.chatWelcome}</div>
+          ${msgs.map(m=>`<div class="msg ${m.role==='user'?'user':'bot'}">${escapeHtml(m.content)}</div>`).join('')}
+          ${state.chatLoading ? `<div class="msg bot typing"><span></span><span></span><span></span></div>` : ''}
+        </div>
+        ${msgs.length===0 ? `
+        <div class="chat-suggest">
+          <div class="sugg-chip" onclick="quickAsk('${escAttr(L.sugg1)}')">${L.sugg1}</div>
+          <div class="sugg-chip" onclick="quickAsk('${escAttr(L.sugg2)}')">${L.sugg2}</div>
+          <div class="sugg-chip" onclick="quickAsk('${escAttr(L.sugg3)}')">${L.sugg3}</div>
+        </div>` : ''}
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="${L.chatPlaceholder}" />
+          <button class="chat-send" onclick="sendChat()" ${state.chatLoading?'disabled':''}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(str){ const d = document.createElement('div'); d.innerText = str; return d.innerHTML; }
+function escAttr(str){ return str.replace(/'/g,"\\'"); }
+
+init();
+</script>
+</body>
+</html>    
